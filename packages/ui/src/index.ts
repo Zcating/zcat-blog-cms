@@ -5,3 +5,4 @@ export * from './shadcn';
 export * from './hooks';
 export * from './utils';
 import './index.css';
+import './utils/polyfill';
