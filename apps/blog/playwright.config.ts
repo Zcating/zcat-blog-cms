@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://localhost:1024',
     trace: 'on-first-retry',
+    launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] },
   },
   projects: [
     {
