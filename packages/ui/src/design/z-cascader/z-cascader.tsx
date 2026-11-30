@@ -1,7 +1,7 @@
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import React from 'react';
 
-import { useMemoizedFn, usePropsValue } from '@zcat/ui/hooks';
+import { useMemoizedFn } from '@zcat/ui/hooks';
 import { useWatch } from '@zcat/ui/hooks/use-watch';
 import { cn, Separator } from '@zcat/ui/shadcn';
 import { Button } from '@zcat/ui/shadcn/ui/button';
@@ -12,6 +12,7 @@ import {
 } from '@zcat/ui/shadcn/ui/popover';
 
 import { CascaderOption } from '../types';
+import { useValueChannel } from '../z-form/use-value-channel';
 import { ZView } from '../z-view';
 
 interface ZCascaderProps<T extends string | number = string> {
@@ -20,6 +21,11 @@ interface ZCascaderProps<T extends string | number = string> {
   onValueChange?: (date: T[]) => void;
   placeholder?: string;
   options?: CascaderOption<T>[];
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>;
+  ref?: React.Ref<HTMLButtonElement>;
+  id?: string;
+  name?: string;
+  [key: `aria-${string}`]: unknown;
 }
 
 export function ZCascader<T extends string | number = string>({
@@ -28,16 +34,17 @@ export function ZCascader<T extends string | number = string>({
   onValueChange,
   placeholder = '请选择',
   options = [],
+  ...rest
 }: ZCascaderProps<T>) {
-  const [innerValue, setInnerValue] = usePropsValue({
-    defaultValue,
+  const {
+    value: innerValue,
+    setValue,
+    controlProps,
+  } = useValueChannel<T[], HTMLButtonElement>({
     value,
-    onChange: (v) => {
-      if (!v || typeof onValueChange !== 'function') {
-        return;
-      }
-      onValueChange(v);
-    },
+    defaultValue,
+    onValueChange,
+    ...rest,
   });
 
   const [activeIndices, setActiveIndices] = React.useState<number[]>([]);
@@ -76,7 +83,7 @@ export function ZCascader<T extends string | number = string>({
       } else {
         setOpen(false);
         const nextValues = indexPathToValuePath(options, nextIndices);
-        setInnerValue(nextValues);
+        setValue(nextValues);
       }
     },
   );
@@ -84,7 +91,11 @@ export function ZCascader<T extends string | number = string>({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button variant="outline" className="justify-between font-normal">
+        <Button
+          variant="outline"
+          className="justify-between font-normal"
+          {...controlProps}
+        >
           {display}
           <ChevronDownIcon className="size-4 opacity-50" />
         </Button>
