@@ -1,9 +1,9 @@
 import React from 'react';
 
-import { usePropsValue } from '@zcat/ui/hooks';
 import { IconClose, IconPhoto } from '@zcat/ui/icons';
 import { cn } from '@zcat/ui/shadcn';
 
+import { useValueChannel } from '../z-form/use-value-channel';
 import { ZImage } from '../z-image';
 
 const DEFAULT_IMAGE_TYPES = ['image/png', 'image/jpeg'];
@@ -18,31 +18,46 @@ function resolveImageSrc(value: string | null | undefined): string | undefined {
 export interface ZImageUploadProps {
   className?: string;
   value?: string;
-  onChange?: (url: string) => void;
-  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  defaultValue?: string;
+  onValueChange?: (url: string) => void;
+  onBlur?: React.FocusEventHandler<HTMLDivElement>;
   accept?: string;
   types?: string[];
   disabled?: boolean;
+  ref?: React.Ref<HTMLDivElement>;
+  id?: string;
+  name?: string;
+  [key: `aria-${string}`]: unknown;
 }
 
 export function ZImageUpload(props: ZImageUploadProps) {
   const {
     className,
     value,
-    onChange,
-    onBlur,
+    defaultValue = '',
+    onValueChange,
     accept = 'image/*',
     types = DEFAULT_IMAGE_TYPES,
     disabled,
+    ...rest
   } = props;
 
   const fileRef = React.useRef<HTMLInputElement>(null);
 
-  const [imageUrl, setImageUrl] = usePropsValue({
-    defaultValue: '',
+  const {
+    value: imageUrl,
+    setValue,
+    controlProps,
+  } = useValueChannel<string, HTMLDivElement>({
     value,
-    onChange,
+    defaultValue,
+    onValueChange,
+    ...rest,
   });
+
+  const { name, ...previewProps } = controlProps;
+  const ariaLabel =
+    (previewProps['aria-label'] as string | undefined) ?? '上传图片';
 
   const previewSrc = resolveImageSrc(imageUrl);
 
@@ -53,14 +68,23 @@ export function ZImageUpload(props: ZImageUploadProps) {
     fileRef.current?.click();
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.target !== e.currentTarget) {
+      return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handlePick();
+    }
+  };
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
     if (!types.includes(file.type)) return;
 
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
+    setValue(URL.createObjectURL(file));
   };
 
   const handleRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -68,25 +92,32 @@ export function ZImageUpload(props: ZImageUploadProps) {
     if (disabled) {
       return;
     }
-    setImageUrl('');
+    setValue('');
   };
 
   return (
     <div className={className}>
       <div
+        {...previewProps}
+        role="button"
+        tabIndex={0}
+        aria-label={ariaLabel}
+        aria-disabled={disabled ? true : undefined}
         className={cn(
           'group relative flex h-32 w-32 cursor-pointer items-center justify-center rounded-sm border border-dashed p-1',
           disabled && 'cursor-not-allowed opacity-60',
         )}
         onClick={handlePick}
+        onKeyDown={handleKeyDown}
       >
         <input
           ref={fileRef}
           type="file"
           accept={accept}
+          name={name}
           className="hidden cursor-pointer"
+          onClick={(e) => e.stopPropagation()}
           onChange={handleChange}
-          onBlur={onBlur}
           disabled={disabled}
         />
         {previewSrc ? (

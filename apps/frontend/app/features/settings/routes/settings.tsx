@@ -14,5 +14,5 @@ export default function Settings() {
     };
   }, [imageUrl]);
 
-  return <ZImageUpload value={imageUrl} onChange={setImageUrl} />;
+  return <ZImageUpload value={imageUrl} onValueChange={setImageUrl} />;
 }
