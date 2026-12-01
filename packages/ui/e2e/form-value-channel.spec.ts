@@ -23,7 +23,16 @@ test.describe('form value channel', () => {
     await expect(page.getByTestId('state-agreed')).toHaveText('true');
   });
 
-  test('syncs select value and label', async ({ page }) => {
+  test('syncs select value and label without controlled warnings', async ({
+    page,
+  }) => {
+    const controlledWarnings: string[] = [];
+    page.on('console', (message) => {
+      if (/controlled|uncontrolled/i.test(message.text())) {
+        controlledWarnings.push(message.text());
+      }
+    });
+
     const fruit = page.getByLabel('Fruit');
     await expect(fruit).toContainText('Pick a fruit');
 
@@ -32,6 +41,9 @@ test.describe('form value channel', () => {
 
     await expect(page.getByTestId('state-fruit')).toHaveText('banana');
     await expect(fruit).toContainText('Banana');
+
+    await page.waitForTimeout(300);
+    expect(controlledWarnings).toEqual([]);
   });
 
   test('syncs date value', async ({ page }) => {

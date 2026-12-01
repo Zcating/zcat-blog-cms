@@ -58,7 +58,7 @@ export function ZSelect<T extends string = string>({
     <Shadcn.Select
       {...(forwarded as React.ComponentProps<typeof Shadcn.Select>)}
       name={name}
-      value={currentValue}
+      value={currentValue ?? ''}
       onValueChange={handleChange}
     >
       <Shadcn.SelectTrigger size={size} className={className} {...triggerProps}>
