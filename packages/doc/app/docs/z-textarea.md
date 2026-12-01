@@ -54,9 +54,13 @@ export function DemoComponent() {
 
 ## API
 
-| Attribute     | Type                    | Default | Description    |
-| :------------ | :---------------------- | :------ | :------------- |
-| value         | string                  | -       | 文本域的值     |
-| onValueChange | (value: string) => void | -       | 值改变时的回调 |
-| placeholder   | string                  | -       | 占位文本       |
-| disabled      | boolean                 | false   | 是否禁用       |
+| Attribute     | Type                    | Default | Description          |
+| :------------ | :---------------------- | :------ | :------------------- |
+| value         | string                  | -       | 文本域的值（受控）   |
+| defaultValue  | string                  | ''      | 非受控初始值         |
+| onValueChange | (value: string) => void | -       | 值改变时的回调       |
+| onBlur        | (e: FocusEvent) => void | -       | 失焦时触发，不上报值 |
+| placeholder   | string                  | -       | 占位文本             |
+| disabled      | boolean                 | false   | 是否禁用             |
+
+`onBlur` 与 `ref`、`id`、`name`、`aria-*` 都透传到原生 textarea。

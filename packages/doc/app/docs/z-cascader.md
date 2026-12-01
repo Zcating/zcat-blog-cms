@@ -90,3 +90,5 @@ export function DemoComponent() {
 | defaultValue  | T[]                  | []       | 默认选中的值（非受控）                  |
 | onValueChange | (value: T[]) => void | -        | 选中项变化时的回调                      |
 | placeholder   | string               | '请选择' | 占位文本                                |
+
+`onBlur`、`ref`、`id`、`name` 与 `aria-*` 都落在触发按钮上。

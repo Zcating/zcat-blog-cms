@@ -54,7 +54,9 @@ function getFileInput(container: HTMLElement) {
 }
 
 function getPreview(container: HTMLElement) {
-  return container.querySelector('[role="button"]') as HTMLElement;
+  return container.querySelector(
+    'button[aria-label="上传图片"]',
+  ) as HTMLElement;
 }
 
 beforeEach(() => {
@@ -97,7 +99,6 @@ describeFormControlContract<string>('ZImageUpload', {
   focusElement: (container) => getPreview(container),
   idElement: (container) => getPreview(container),
   nameElement: (container) => getFileInput(container),
-  labelAssociates: false,
 });
 
 describe('ZImageUpload onValueChange 派发次数', () => {
@@ -351,8 +352,7 @@ describe('ZImageUpload 预览区可聚焦', () => {
     const input = getFileInput(container);
     const preview = getPreview(container);
 
-    expect(preview).toHaveAttribute('tabIndex', '0');
-    expect(preview).toHaveAttribute('role', 'button');
+    expect(preview).toHaveAttribute('type', 'button');
     expect(preview).toHaveAttribute('aria-label');
 
     const inputClick = vi.spyOn(input, 'click');
@@ -381,6 +381,19 @@ describe('ZImageUpload 预览区可聚焦', () => {
     expect(preview).toHaveAttribute('id', 'upload-id');
     expect(preview).toHaveAttribute('aria-describedby', 'upload-desc');
     expect(getFileInput(container)).toHaveAttribute('name', 'upload-name');
+  });
+
+  it('预览按钮可被 label 关联', () => {
+    render(
+      <>
+        <label htmlFor="upload-label-id">封面图</label>
+        <ZImageUpload id="upload-label-id" />
+      </>,
+    );
+
+    expect(screen.getByLabelText('封面图')).toBe(
+      screen.getByRole('button', { name: '上传图片' }),
+    );
   });
 });
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
@@ -68,6 +68,10 @@ describe('ZCheckbox', () => {
   });
 });
 
+function getCheckbox(container: HTMLElement) {
+  return container.querySelector<HTMLElement>('[data-state]')!;
+}
+
 describeFormControlContract<boolean>('ZCheckbox', {
   schema: zod.boolean(),
   seed: false,
@@ -82,15 +86,15 @@ describeFormControlContract<boolean>('ZCheckbox', {
     />
   ),
   interact: async (container) => {
-    await userEvent.click(within(container).getByRole('button'));
+    await userEvent.click(getCheckbox(container));
     return true;
   },
   display: (value) => (value ? 'checked' : 'unchecked'),
   readValue: (container) =>
-    within(container).getByRole('button').getAttribute('data-state') ?? '',
-  focusElement: (container) => within(container).getByRole('button'),
-  idElement: (container) => within(container).getByRole('button'),
-  nameElement: (container) => within(container).getByRole('button'),
+    getCheckbox(container).getAttribute('data-state') ?? '',
+  focusElement: (container) => getCheckbox(container),
+  idElement: (container) => getCheckbox(container),
+  nameElement: (container) => getCheckbox(container),
 });
 
 describe('ZCheckbox 转发的 props', () => {

@@ -171,6 +171,25 @@ describe('ZSelect', () => {
 
     expect(onValueChange).toHaveBeenLastCalledWith('b');
   });
+
+  it('shows the placeholder until an option is selected', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <ZSelect
+        options={options}
+        placeholder="请选择"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    expect(getTrigger(container)).toHaveTextContent('请选择');
+
+    await userEvent.click(getTrigger(container));
+    await userEvent.click(within(container).getByText('选项B'));
+
+    expect(getTrigger(container)).toHaveTextContent('选项B');
+    expect(onValueChange).toHaveBeenLastCalledWith('b');
+  });
 });
 
 describeFormControlContract<string>('ZSelect', {

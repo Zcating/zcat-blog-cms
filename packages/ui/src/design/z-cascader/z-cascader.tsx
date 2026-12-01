@@ -37,7 +37,7 @@ export function ZCascader<T extends string | number = string>({
   ...rest
 }: ZCascaderProps<T>) {
   const {
-    value: innerValue,
+    value: currentValue,
     setValue,
     controlProps,
   } = useValueChannel<T[], HTMLButtonElement>({
@@ -51,10 +51,10 @@ export function ZCascader<T extends string | number = string>({
 
   //
   const display = React.useMemo(() => {
-    const indices = valuePathToIndexPath(options, innerValue);
+    const indices = valuePathToIndexPath(options, currentValue);
     const labels = traverseOptions(options, indices, (item) => item.label);
     return labels.join(' / ') || placeholder;
-  }, [options, innerValue, placeholder]);
+  }, [options, currentValue, placeholder]);
 
   const [displayColumns, setDisplayColumns] = React.useState<
     CascaderOption<T>[][]
@@ -66,7 +66,7 @@ export function ZCascader<T extends string | number = string>({
     if (!isOpen) {
       return;
     }
-    const indices = valuePathToIndexPath(options, innerValue);
+    const indices = valuePathToIndexPath(options, currentValue);
     setActiveIndices(indices);
     setDisplayColumns(getDisplayColumns(options, indices));
   });

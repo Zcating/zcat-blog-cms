@@ -1,4 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import zod from 'zod';
@@ -37,7 +38,6 @@ export interface FormControlContractFixture<T> {
   idElement: (container: HTMLElement) => HTMLElement;
   nameElement: (container: HTMLElement) => HTMLElement;
   formatValue?: (value: T) => string;
-  labelAssociates?: boolean;
 }
 
 function expectNoControlledWarning(spy: { mock: { calls: unknown[][] } }) {
@@ -52,7 +52,6 @@ export function describeFormControlContract<T>(
   const contractSchema = zod.object({ [FIELD]: fixture.schema });
   const ContractForm = createZForm(contractSchema as any);
   const formatValue = fixture.formatValue ?? String;
-  const labelAssociates = fixture.labelAssociates !== false;
 
   function FormMount(props: {
     onChange: React.ChangeEventHandler<HTMLElement>;
@@ -71,8 +70,18 @@ export function describeFormControlContract<T>(
             onInput: props.onInput,
           })}
         </ContractForm.Item>
+        <button
+          type="button"
+          data-testid="contract-focus"
+          onClick={() => form.instance.setFocus(FIELD)}
+        >
+          focus
+        </button>
         <output data-testid="contract-value">
           {formatValue(form.instance.watch(FIELD) as T)}
+        </output>
+        <output data-testid="contract-touched">
+          {String(!!form.instance.formState.touchedFields[FIELD])}
         </output>
       </ContractForm>
     );
@@ -152,10 +161,7 @@ export function describeFormControlContract<T>(
         const expected = fixture.idElement(container);
 
         expect(expected).toHaveAttribute('id', ID);
-        const labelTarget = labelAssociates
-          ? screen.getByLabelText(LABEL)
-          : expected;
-        expect(labelTarget).toBe(expected);
+        expect(screen.getByLabelText(LABEL)).toBe(expected);
       });
 
       it('lands name on the control element', () => {
@@ -272,11 +278,38 @@ export function describeFormControlContract<T>(
           <FormMount onChange={() => {}} onInput={() => {}} />,
         );
 
-        const labelTarget = labelAssociates
-          ? screen.getByLabelText(LABEL)
-          : fixture.focusElement(container);
-        expect(labelTarget).toBe(fixture.focusElement(container));
+        expect(screen.getByLabelText(LABEL)).toBe(
+          fixture.focusElement(container),
+        );
         expect(fixture.nameElement(container)).toHaveAttribute('name', FIELD);
+      });
+
+      it('marks the field touched when the focus element blurs', async () => {
+        const { container } = render(
+          <FormMount onChange={() => {}} onInput={() => {}} />,
+        );
+
+        expect(screen.getByTestId('contract-touched')).toHaveTextContent(
+          'false',
+        );
+
+        fireEvent.blur(fixture.focusElement(container));
+
+        await waitFor(() => {
+          expect(screen.getByTestId('contract-touched')).toHaveTextContent(
+            'true',
+          );
+        });
+      });
+
+      it('moves focus to the focus element through setFocus', async () => {
+        const { container } = render(
+          <FormMount onChange={() => {}} onInput={() => {}} />,
+        );
+
+        await userEvent.click(screen.getByTestId('contract-focus'));
+
+        expect(document.activeElement).toBe(fixture.focusElement(container));
       });
 
       it('does not warn about controlled or uncontrolled values', async () => {
