@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 const AVATAR_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -29,6 +30,7 @@ async function readMockState(request: APIRequestContext): Promise<MockState> {
 
 async function login(page: Page) {
   await page.goto('/login');
+  await waitForHydration(page);
   await page.getByLabel('用户名').fill('admin');
   await page.getByLabel('密码').fill('123456');
   await page.getByRole('button', { name: '登录' }).click();
@@ -107,6 +109,7 @@ test.describe('Avatar preview and persistence', () => {
     await request.post(`${MOCK_BACKEND_API_URL}/test/reset`);
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
   });
 
   test('picked avatar previews immediately in the upload box', async ({

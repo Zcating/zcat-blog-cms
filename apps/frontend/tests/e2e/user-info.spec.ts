@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 test.describe('User Info', () => {
   test.beforeEach(async ({ request }) => {
@@ -16,6 +17,7 @@ test.describe('User Info', () => {
 
     // Navigate to user-info page
     await page.goto('/user-info');
+    await waitForHydration(page);
     await expect(page.getByText('个人资料')).toBeVisible();
 
     // Verify display mode shows loader data

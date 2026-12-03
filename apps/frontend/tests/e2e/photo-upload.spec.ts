@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 const PHOTO_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -45,6 +46,7 @@ test.describe('Photo upload', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto('/photos');
+    await waitForHydration(page);
     await page.getByRole('button', { name: '新增' }).click();
     await page.getByLabel('名称').fill('上传测试照片');
     await page.locator('[role="dialog"] input[type="file"]').setInputFiles({

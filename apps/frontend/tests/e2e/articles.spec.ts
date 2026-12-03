@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 /**
  * Article lane end-to-end coverage.
@@ -35,6 +36,7 @@ test.describe('Articles', () => {
 
     // Navigate to the articles list page
     await page.goto('/articles');
+    await waitForHydration(page);
     const content = page.locator('#cms-layout-content');
     await expect(content.getByText('文章列表')).toBeVisible();
 

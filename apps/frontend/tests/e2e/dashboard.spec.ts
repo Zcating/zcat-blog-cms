@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 /**
  * Dashboard gate for the client-side read path.
@@ -27,6 +28,7 @@ test.describe('Dashboard', () => {
     await page.getByLabel('密码').fill('123456');
     await page.getByRole('button', { name: '登录' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
+    await waitForHydration(page);
 
     const content = page.locator('#cms-layout-content');
     await expect(content.getByText('仪表盘')).toBeVisible();

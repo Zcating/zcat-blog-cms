@@ -1,17 +1,12 @@
-// kill-port.mjs
-//
-// 释放指定端口：先杀掉正在监听的进程，再退出。
-// 用法: node kill-port.mjs <port>
-//
-// Windows: netstat -ano + taskkill /F /PID
-// macOS/Linux: lsof -ti tcp:<port> -sTCP:LISTEN（fallback: fuser <port>/tcp）
-
 import { execSync } from 'node:child_process';
 
-const rawPort = process.argv[2];
-const port = Number(rawPort);
-if (!rawPort || !Number.isInteger(port) || port < 1 || port > 65535) {
-  console.error(`[kill-port] 无效端口: ${rawPort ?? '(空)'}`);
+const ports = process.argv
+  .slice(2)
+  .map((raw) => Number(raw))
+  .filter((port) => Number.isInteger(port) && port >= 1 && port <= 65535);
+
+if (ports.length === 0) {
+  console.error(`[kill-port] 无效端口: ${process.argv[2] ?? '(空)'}`);
   process.exit(1);
 }
 
@@ -28,7 +23,7 @@ function safeExec(cmd) {
   }
 }
 
-function getListeningPids() {
+function getListeningPids(port) {
   if (isWindows) {
     // netstat -ano 输出示例: "  TCP    0.0.0.0:9090    0.0.0.0:0    LISTENING    1234"
     const out = safeExec(`netstat -ano | findstr :${port}`);
@@ -51,7 +46,10 @@ function getListeningPids() {
   if (fuserOut) {
     return [
       ...new Set(
-        fuserOut.trim().split(/\s+/).filter((p) => /^\d+$/.test(p)),
+        fuserOut
+          .trim()
+          .split(/\s+/)
+          .filter((p) => /^\d+$/.test(p)),
       ),
     ];
   }
@@ -71,22 +69,28 @@ function killPid(pid) {
   }
 }
 
-const pids = getListeningPids();
-if (pids.length === 0) {
-  console.log(`[kill-port] 端口 ${port} 上没有进程`);
-  process.exit(0);
-}
+let failed = false;
 
-let killed = 0;
-for (const pid of pids) {
-  if (killPid(pid)) {
-    console.log(`[kill-port] 已结束 PID ${pid}（端口 ${port}）`);
-    killed++;
-  } else {
-    console.warn(`[kill-port] 结束 PID ${pid} 失败（端口 ${port}）`);
+for (const port of ports) {
+  const pids = getListeningPids(port);
+  if (pids.length === 0) {
+    console.log(`[kill-port] 端口 ${port} 上没有进程`);
+    continue;
+  }
+
+  let killed = 0;
+  for (const pid of pids) {
+    if (killPid(pid)) {
+      console.log(`[kill-port] 已结束 PID ${pid}（端口 ${port}）`);
+      killed++;
+    } else {
+      console.warn(`[kill-port] 结束 PID ${pid} 失败（端口 ${port}）`);
+    }
+  }
+
+  if (killed === 0) {
+    failed = true;
   }
 }
 
-if (killed === 0) {
-  process.exit(1);
-}
+process.exit(failed ? 1 : 0);

@@ -14,7 +14,7 @@
     "typecheck": "tsc",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm --filter @zcat/ui run build && pnpm run build && playwright test",
     "test:e2e:ui": "playwright test --ui",
     "lint": "oxlint ./app --fix"
   },
