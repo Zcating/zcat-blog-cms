@@ -27,6 +27,7 @@
     "@tanstack/react-start": "1.168.58",
     "@zcat/ui": "workspace:*",
     "@zumer/snapdom": "^2.0.2",
+    "bowser": "^2.15.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cross-env": "^10.1.0",
