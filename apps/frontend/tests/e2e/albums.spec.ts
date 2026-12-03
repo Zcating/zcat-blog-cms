@@ -1,6 +1,7 @@
 ﻿import { expect, test } from '@playwright/test';
 import type { Page, APIRequestContext } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 interface TestStateData {
   albums: Array<{ id: number; name: string; coverId: number | null }>;
@@ -38,6 +39,7 @@ test.describe('Albums', () => {
 
     // Navigate to albums page
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Should show mock album data
@@ -48,9 +50,12 @@ test.describe('Albums', () => {
       page.getByText('旅行相册', { exact: true }).first(),
     ).toBeVisible();
 
-    // Create a new album
     await page.getByRole('button', { name: '新增相册' }).click();
     const nameInput = page.getByLabel('相册名称');
+    await expect(
+      nameInput,
+      'clicking 新增相册 must mount the album dialog with the 相册名称 field',
+    ).toBeVisible({ timeout: 10000 });
     await nameInput.fill('测试相册');
     await page.getByRole('button', { name: '确定' }).click();
 
@@ -91,6 +96,7 @@ test.describe('Albums', () => {
     await expect(page).toHaveURL(/\/dashboard$/);
 
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Navigate into the first album detail page via the
@@ -134,6 +140,7 @@ test.describe('Albums', () => {
   }) => {
     await login(page);
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Create a new album.
@@ -180,6 +187,7 @@ test.describe('Albums', () => {
   }) => {
     await login(page);
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Delete the '旅行相册' album.

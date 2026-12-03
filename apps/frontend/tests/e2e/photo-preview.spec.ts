@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Locator, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 const PHOTO_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -79,6 +80,7 @@ test.describe('Photo preview and persistence', () => {
     await request.post(`${MOCK_BACKEND_API_URL}/test/reset`);
     await login(page);
     await page.goto('/photos');
+    await waitForHydration(page);
   });
 
   test('a newly uploaded photo is echoed in the grid', async ({

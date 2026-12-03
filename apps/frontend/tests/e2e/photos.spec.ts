@@ -1,5 +1,6 @@
 ﻿import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 test.describe('Photos', () => {
   test.beforeEach(async ({ request }) => {
@@ -16,6 +17,7 @@ test.describe('Photos', () => {
 
     // Navigate to photos page
     await page.goto('/photos');
+    await waitForHydration(page);
     await expect(page.getByText('照片', { exact: true }).first()).toBeVisible();
 
     // Should show mock photo data

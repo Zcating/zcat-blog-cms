@@ -1,13 +1,21 @@
 import { defineConfig, devices } from '@playwright/test';
 
+import {
+  BLOG_PORT,
+  BLOG_URL,
+  MOCK_BACKEND_API_URL,
+  MOCK_BACKEND_PORT,
+} from './e2e/e2e-ports';
+
 export default defineConfig({
   testDir: './e2e',
-  fullyParallel: true,
+  fullyParallel: false,
   forbidOnly: !!process.env.CI,
+  workers: 1,
   retries: process.env.CI ? 2 : 0,
   reporter: [['html', { open: 'never' }], ['line']],
   use: {
-    baseURL: 'http://localhost:1024',
+    baseURL: BLOG_URL,
     trace: 'on-first-retry',
   },
   projects: [
@@ -16,15 +24,24 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], timezoneId: 'Asia/Shanghai' },
     },
   ],
-  webServer: {
-    command: 'node .output/server/index.mjs',
-    url: 'http://localhost:1024/toolbox',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120000,
-    env: {
-      PORT: '1024',
-      BACKEND_API_URL: 'http://localhost:9090/api',
-      BLOG_SITE_URL: 'http://localhost:1024',
+  webServer: [
+    {
+      command: 'pnpm exec tsx ./e2e/mock-backend.ts',
+      url: `${MOCK_BACKEND_API_URL}/health`,
+      env: { E2E_MOCK_BACKEND_PORT: String(MOCK_BACKEND_PORT) },
+      reuseExistingServer: false,
+      timeout: 120000,
     },
-  },
+    {
+      command: 'node .output/server/index.mjs',
+      url: `${BLOG_URL}/toolbox`,
+      reuseExistingServer: false,
+      timeout: 120000,
+      env: {
+        PORT: String(BLOG_PORT),
+        BACKEND_API_URL: MOCK_BACKEND_API_URL,
+        BLOG_SITE_URL: BLOG_URL,
+      },
+    },
+  ],
 });

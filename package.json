@@ -31,7 +31,8 @@
     "docker:prod:blog": "tsx ./scripts/docker-push.ts --service blog -y",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "test": "pnpm -r --no-bail run test"
+    "test": "pnpm -r --no-bail run test",
+    "test:e2e": "node scripts/kill-port.mjs 1024 19080 && pnpm -r --workspace-concurrency=1 --filter=ui --filter=frontend --filter=blog run test:e2e"
   },
   "dependencies": {
     "dotenv": "^16.5.0",

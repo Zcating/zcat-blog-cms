@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 const AVATAR_BYTES = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
@@ -66,6 +67,7 @@ test.describe('Avatar upload', () => {
   }) => {
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
 
     await saveAvatar(page, {
       name: 'avatar.png',
@@ -123,6 +125,7 @@ test.describe('Avatar upload', () => {
   }) => {
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
 
     await saveAvatar(page, {
       name: 'avatar.png',

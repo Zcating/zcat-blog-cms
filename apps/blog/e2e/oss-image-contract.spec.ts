@@ -1,7 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const OSS_HOST = 'zcating-cms-oss.s3.oss-cn-guangzhou.aliyuncs.com';
-
 function field(source: string, name: string): string | undefined {
   return source.match(new RegExp(`(?<![\\w$])${name}:"([^"]*)"`))?.[1];
 }
@@ -55,8 +53,7 @@ async function recordImageRequests(page: Page, path: string) {
 
   await page.route('**/*', async (route) => {
     const request = route.request();
-    const { hostname } = new URL(request.url());
-    if (hostname === OSS_HOST) {
+    if (signature(request.url()) !== '') {
       signed.push(request.url());
       await route.abort();
       return;
