@@ -1,4 +1,4 @@
-import { Effect } from 'effect'
+import { Effect } from 'effect';
 
 /**
  * Wrapper around `Effect.tryPromise` that preserves the original error
@@ -10,4 +10,4 @@ import { Effect } from 'effect'
 export const tryPromise = <A>(
   f: () => Promise<A>,
 ): Effect.Effect<A, Error, never> =>
-  Effect.tryPromise({ try: f, catch: (e) => e as Error })
+  Effect.tryPromise({ try: f, catch: (e) => e as Error });
