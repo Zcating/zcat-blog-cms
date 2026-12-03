@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { JsonViewerPage } from '@blog/features';
+import { JsonViewerPage } from '@blog/features/toolbox/pages/json-viewer';
 
 export const Route = createFileRoute('/toolbox/json-viewer')({
   head: () => ({

@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { z } from 'zod';
 
-import { HomePage, buildHomeGridItems } from '@blog/features';
+import { HomePage, buildHomeGridItems } from '@blog/features/home';
 import { getArticleList } from '@blog/server/article';
 import { getPhotoList } from '@blog/server/photo';
 import { getUserInfo } from '@blog/server/user';

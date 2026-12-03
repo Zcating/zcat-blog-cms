@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { HashPage } from '@blog/features';
+import { HashPage } from '@blog/features/toolbox/pages/hash';
 
 export const Route = createFileRoute('/toolbox/hash')({
   head: () => ({
