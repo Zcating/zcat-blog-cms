@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackendUrlMissingError } from '@blog/server/env';
 import { ApiErrorException } from '@blog/server/errors';
-import { ResponseValidationError } from '@blog/server/result';
+import { ResponseValidationError } from '@blog/server/envelope';
 
-import { fetchPhotoList } from './photo-helpers';
-import { getPhotoList } from './index';
+import { photoListResource } from './photo-helpers';
+import { getPhotoList, passPhotoListInput } from './index';
 
 const ORIGINAL_BACKEND_URL = process.env.BACKEND_API_URL;
 
@@ -69,7 +69,7 @@ describe('fetchPhotoList', () => {
       });
     });
 
-    const result = await fetchPhotoList(
+    const result = await photoListResource.fetch(
       { page: 1, pageSize: 12 },
       { fetch: fetchImpl },
     );
@@ -96,7 +96,7 @@ describe('fetchPhotoList', () => {
       });
     });
 
-    await fetchPhotoList(undefined, { fetch: fetchImpl });
+    await photoListResource.fetch(undefined, { fetch: fetchImpl });
 
     expect(capturedUrl).toBe(
       'http://backend.local/api/blog/photo/list?page=1&pageSize=12',
@@ -112,7 +112,9 @@ describe('fetchPhotoList', () => {
       }),
     );
 
-    const result = await fetchPhotoList(undefined, { fetch: fetchImpl });
+    const result = await photoListResource.fetch(undefined, {
+      fetch: fetchImpl,
+    });
 
     expect(result.data).toEqual([]);
     expect(result.totalPages).toBe(0);
@@ -124,7 +126,7 @@ describe('fetchPhotoList', () => {
     );
 
     await expect(
-      fetchPhotoList(undefined, { fetch: fetchImpl }),
+      photoListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ApiErrorException);
   });
 
@@ -144,7 +146,7 @@ describe('fetchPhotoList', () => {
     );
 
     await expect(
-      fetchPhotoList(undefined, { fetch: fetchImpl }),
+      photoListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -173,7 +175,7 @@ describe('fetchPhotoList', () => {
     );
 
     await expect(
-      fetchPhotoList(undefined, { fetch: fetchImpl }),
+      photoListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -182,7 +184,7 @@ describe('fetchPhotoList', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchPhotoList(undefined, { fetch: fetchImpl }),
+      photoListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(BackendUrlMissingError);
   });
 });
@@ -191,5 +193,11 @@ describe('photo server function wiring', () => {
   it('exposes a GET server function', () => {
     expect(getPhotoList.method).toBe('GET');
     expect(typeof getPhotoList.__executeServer).toBe('function');
+  });
+
+  it('passes list input through without parsing', () => {
+    expect(passPhotoListInput(undefined)).toBeUndefined();
+    const raw = { page: 'not-a-number' };
+    expect(passPhotoListInput(raw)).toBe(raw);
   });
 });

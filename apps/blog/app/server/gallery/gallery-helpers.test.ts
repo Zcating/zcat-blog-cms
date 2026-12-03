@@ -3,10 +3,15 @@ import { z } from 'zod';
 
 import { BackendUrlMissingError } from '@blog/server/env';
 import { ApiErrorException } from '@blog/server/errors';
-import { ResponseValidationError } from '@blog/server/result';
+import { ResponseValidationError } from '@blog/server/envelope';
 
-import { fetchGalleryDetail, fetchGalleryList } from './gallery-helpers';
-import { getGalleryDetail, getGalleryList } from './index';
+import { galleryDetailResource, galleryListResource } from './gallery-helpers';
+import {
+  getGalleryDetail,
+  getGalleryList,
+  passGalleryDetailInput,
+  passGalleryListInput,
+} from './index';
 
 const ORIGINAL_BACKEND_URL = process.env.BACKEND_API_URL;
 
@@ -79,7 +84,7 @@ describe('fetchGalleryList', () => {
       });
     });
 
-    const result = await fetchGalleryList(
+    const result = await galleryListResource.fetch(
       { page: 1, pageSize: 8 },
       { fetch: fetchImpl },
     );
@@ -105,7 +110,7 @@ describe('fetchGalleryList', () => {
       });
     });
 
-    await fetchGalleryList(undefined, { fetch: fetchImpl });
+    await galleryListResource.fetch(undefined, { fetch: fetchImpl });
 
     expect(capturedUrl).toBe(
       'http://backend.local/api/blog/gallery?page=1&pageSize=8',
@@ -127,7 +132,9 @@ describe('fetchGalleryList', () => {
       }),
     );
 
-    const result = await fetchGalleryList(undefined, { fetch: fetchImpl });
+    const result = await galleryListResource.fetch(undefined, {
+      fetch: fetchImpl,
+    });
 
     expect(result.data[0]?.cover).toBeNull();
   });
@@ -138,7 +145,7 @@ describe('fetchGalleryList', () => {
     );
 
     await expect(
-      fetchGalleryList(undefined, { fetch: fetchImpl }),
+      galleryListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ApiErrorException);
   });
 
@@ -154,7 +161,7 @@ describe('fetchGalleryList', () => {
       jsonResponse({ code: '0000', message: 'success', data: payload }),
     );
 
-    const result = await fetchGalleryList(
+    const result = await galleryListResource.fetch(
       { page: 2, pageSize: 2 },
       { fetch: fetchImpl },
     );
@@ -177,7 +184,7 @@ describe('fetchGalleryList', () => {
       }),
     );
 
-    const result = await fetchGalleryList(
+    const result = await galleryListResource.fetch(
       { page: 2, pageSize: 2 },
       { fetch: fetchImpl },
     );
@@ -193,7 +200,7 @@ describe('fetchGalleryList', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchGalleryList(undefined, { fetch: fetchImpl }),
+      galleryListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(BackendUrlMissingError);
   });
 });
@@ -210,7 +217,10 @@ describe('fetchGalleryDetail', () => {
       });
     });
 
-    const result = await fetchGalleryDetail({ id: '1' }, { fetch: fetchImpl });
+    const result = await galleryDetailResource.fetch(
+      { id: '1' },
+      { fetch: fetchImpl },
+    );
 
     expect(result.photos).toHaveLength(2);
     expect(capturedUrl).toBe('http://backend.local/api/blog/gallery/1');
@@ -222,7 +232,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '999' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '999' }, { fetch: fetchImpl }),
     ).rejects.toMatchObject({
       name: 'ApiErrorException',
       apiError: { _tag: 'DatabaseError', message: '数据库异常' },
@@ -235,7 +245,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '999' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '999' }, { fetch: fetchImpl }),
     ).rejects.toMatchObject({
       name: 'ApiErrorException',
       apiError: { _tag: 'NotFound', message: '相册不存在' },
@@ -252,7 +262,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '1' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '1' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -271,7 +281,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '1' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '1' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -281,7 +291,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '999' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '999' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -295,7 +305,7 @@ describe('fetchGalleryDetail', () => {
     );
 
     await expect(
-      fetchGalleryDetail({ id: '1' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '1' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -303,7 +313,7 @@ describe('fetchGalleryDetail', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchGalleryDetail({ id: '../admin' }, { fetch: fetchImpl }),
+      galleryDetailResource.fetch({ id: '../admin' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(z.ZodError);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -315,5 +325,16 @@ describe('gallery server function wiring', () => {
     expect(getGalleryDetail.method).toBe('GET');
     expect(typeof getGalleryList.__executeServer).toBe('function');
     expect(typeof getGalleryDetail.__executeServer).toBe('function');
+  });
+
+  it('passes list input through without parsing', () => {
+    expect(passGalleryListInput(undefined)).toBeUndefined();
+    const raw = { page: 'not-a-number' };
+    expect(passGalleryListInput(raw)).toBe(raw);
+  });
+
+  it('passes detail input through without parsing', () => {
+    const raw = { id: '../admin' };
+    expect(passGalleryDetailInput(raw)).toBe(raw);
   });
 });

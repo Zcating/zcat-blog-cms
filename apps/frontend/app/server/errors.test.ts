@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { mapResultCodeToTag as mapBlogCode } from '../../../blog/app/server/errors';
+import { mapResultCodeToTag as mapBlogCode } from '../../../blog/app/server/envelope';
 
 import {
   envelopeToApiError,
