@@ -141,8 +141,13 @@ describe('GalleryPage', () => {
     };
     useLoaderDataMock.mockReturnValue({ pagination: empty, page: 1 });
 
-    render(<GalleryPage />);
+    const { container } = render(<GalleryPage />);
 
+    expect(screen.getByText('还没有相册')).toBeInTheDocument();
+    expect(
+      screen.getByText('这里还没有可展示的相册，稍后再来看看吧。'),
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll('[data-slot="card"]').length).toBe(0);
     expect(screen.queryByLabelText('Go to next page')).toBeNull();
     expect(screen.queryByLabelText('Go to previous page')).toBeNull();
   });
