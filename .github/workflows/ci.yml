@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22.23.5
+  PNPM_VERSION: 12.26.0
+
+jobs:
+  gates:
+    name: 闸门 · lint / format:check / build / typecheck / test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgresql://blog_cms_user:ci_placeholder@127.0.0.1:5432/zcat_blog_cms
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 安装 pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@v6
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 安装 Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 安装依赖（冻结锁文件）
+        env:
+          HUSKY: "0"
+        run: pnpm install --frozen-lockfile
+
+      - name: 闸门 · lint
+        id: gate_lint
+        continue-on-error: true
+        run: pnpm lint
+
+      - name: 闸门 · format:check
+        id: gate_format
+        continue-on-error: true
+        run: pnpm format:check
+
+      - name: 闸门 · build
+        id: gate_build
+        continue-on-error: true
+        run: pnpm build
+
+      - name: 闸门 · typecheck
+        id: gate_typecheck
+        continue-on-error: true
+        if: steps.gate_build.outcome == 'success'
+        run: pnpm typecheck
+
+      - name: 闸门 · test
+        id: gate_test
+        continue-on-error: true
+        run: pnpm test
+
+      - name: 汇总闸门结果
+        if: always()
+        env:
+          LINT_OUTCOME: ${{ steps.gate_lint.outcome }}
+          FORMAT_OUTCOME: ${{ steps.gate_format.outcome }}
+          BUILD_OUTCOME: ${{ steps.gate_build.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.gate_typecheck.outcome }}
+          TEST_OUTCOME: ${{ steps.gate_test.outcome }}
+        run: |
+          {
+            echo "## 闸门结果"
+            echo ""
+            echo "| 闸门 | 根脚本 | 结果 |"
+            echo "| --- | --- | --- |"
+            echo "| lint | \`pnpm lint\` | $LINT_OUTCOME |"
+            echo "| format:check | \`pnpm format:check\` | $FORMAT_OUTCOME |"
+            echo "| build | \`pnpm build\` | $BUILD_OUTCOME |"
+            echo "| typecheck | \`pnpm typecheck\` | $TYPECHECK_OUTCOME |"
+            echo "| test | \`pnpm test\` | $TEST_OUTCOME |"
+            echo ""
+            echo "Node $NODE_VERSION · pnpm $PNPM_VERSION"
+          } >> "$GITHUB_STEP_SUMMARY"
+          for outcome in "$LINT_OUTCOME" "$FORMAT_OUTCOME" "$BUILD_OUTCOME" "$TYPECHECK_OUTCOME" "$TEST_OUTCOME"; do
+            if [ "$outcome" = "failure" ]; then
+              echo "有闸门失败"
+              exit 1
+            fi
+          done
