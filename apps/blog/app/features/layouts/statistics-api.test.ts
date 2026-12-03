@@ -1,13 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { loadWasm, md5 } = vi.hoisted(() => ({
+const { loadWasm, md5, thumbmarkGet, thumbmarkOptions } = vi.hoisted(() => ({
   loadWasm: vi.fn(async () => undefined),
   md5: vi.fn((_value: string) => 'signed-digest'),
+  thumbmarkGet: vi.fn(async () => ({ thumbmark: 'device-abc' })),
+  thumbmarkOptions: [] as unknown[],
 }));
 
-vi.mock('@fingerprintjs/fingerprintjs', () => ({
-  default: {
-    load: async () => ({ get: async () => ({ visitorId: 'device-abc' }) }),
+vi.mock('@thumbmarkjs/thumbmarkjs', () => ({
+  Thumbmark: class {
+    constructor(options: unknown) {
+      thumbmarkOptions.push(options);
+    }
+
+    get() {
+      return thumbmarkGet();
+    }
   },
 }));
 
@@ -109,5 +117,21 @@ describe('uploadVisitRecord', () => {
       StatisticsApi.uploadVisitRecord('/post-board', '文章列表'),
     ).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
+  });
+});
+
+describe('generateDeviceId', () => {
+  it('disables outbound logging and the collect beacon, and excludes UA-dependent components', () => {
+    expect(thumbmarkOptions).toEqual([
+      {
+        logging: false,
+        collect_beacon: false,
+        exclude: ['speech', 'system.useragent', 'system.browser'],
+      },
+    ]);
+  });
+
+  it('returns the thumbmark hash as the device id', async () => {
+    await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
   });
 });
