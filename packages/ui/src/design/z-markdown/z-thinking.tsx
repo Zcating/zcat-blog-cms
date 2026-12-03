@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@zcat/ui/shadcn';
+import { Card, CardContent, CardHeader, CardTitle } from '../../shadcn/index';
 
 export interface ZThinkingProps {
   children: React.ReactNode;

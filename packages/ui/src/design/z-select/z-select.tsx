@@ -1,4 +1,4 @@
-import * as Shadcn from '@zcat/ui/shadcn/ui/select';
+import * as Shadcn from '../../shadcn/ui/select';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 

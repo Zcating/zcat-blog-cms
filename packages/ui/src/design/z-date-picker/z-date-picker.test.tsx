@@ -8,7 +8,7 @@ import zod from 'zod';
 import { describeFormControlContract } from '../z-form/form-control-contract.test-utils';
 import { ZDatePicker } from './z-date-picker';
 
-vi.mock('@zcat/ui/shadcn/ui/popover', async () => {
+vi.mock('../../shadcn/ui/popover', async () => {
   const React = await import('react');
 
   const PopoverContext = React.createContext<{
@@ -52,7 +52,7 @@ vi.mock('@zcat/ui/shadcn/ui/popover', async () => {
   };
 });
 
-vi.mock('@zcat/ui/shadcn/ui/calendar', async () => {
+vi.mock('../../shadcn/ui/calendar', async () => {
   const React = await import('react');
 
   const Calendar = ({ selected, onSelect }: any) => {

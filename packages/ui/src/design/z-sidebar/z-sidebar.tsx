@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react';
 import * as React from 'react';
 
-import { ZCollapsible } from '@zcat/ui/design/z-collapsible';
-import { useAdaptElement } from '@zcat/ui/hooks';
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { ZCollapsible } from '../z-collapsible/index';
+import { useAdaptElement } from '../../hooks/index';
+import { cn } from '../../shadcn/lib/utils';
 import {
   Sidebar,
   SidebarContent,
@@ -17,7 +17,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-} from '@zcat/ui/shadcn/ui/sidebar';
+} from '../../shadcn/ui/sidebar';
 
 import { ZView } from '../z-view';
 

@@ -1,5 +1,5 @@
-import { cn } from '@zcat/ui/shadcn/lib/utils';
-import * as Shadcn from '@zcat/ui/shadcn/ui/pagination';
+import { cn } from '../../shadcn/lib/utils';
+import * as Shadcn from '../../shadcn/ui/pagination';
 
 /**
  * 统一封装的分页组件：

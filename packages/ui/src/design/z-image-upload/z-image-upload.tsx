@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { IconClose, IconPhoto } from '@zcat/ui/icons';
-import { cn } from '@zcat/ui/shadcn';
+import { IconClose, IconPhoto } from '../../icons/index';
+import { cn } from '../../shadcn/index';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 import { ZImage } from '../z-image';

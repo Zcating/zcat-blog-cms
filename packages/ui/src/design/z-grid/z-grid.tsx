@@ -1,8 +1,8 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 import React from 'react';
 
-import { useGroups } from '@zcat/ui/hooks';
-import { cn } from '@zcat/ui/shadcn';
+import { useGroups } from '../../hooks/index';
+import { cn } from '../../shadcn/index';
 
 const gridGapTv = cva('gap-4', {
   variants: {

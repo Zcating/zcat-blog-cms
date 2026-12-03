@@ -1,7 +1,7 @@
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import * as React from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { cn } from '../lib/utils';
 
 function Avatar({
   className,

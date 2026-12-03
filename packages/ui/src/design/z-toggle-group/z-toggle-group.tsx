@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { ToggleGroup, ToggleGroupItem } from '@zcat/ui/shadcn/ui/toggle-group';
+import { ToggleGroup, ToggleGroupItem } from '../../shadcn/ui/toggle-group';
 
 export type ZToggleGroupProps<T extends string = string> = React.ComponentProps<
   typeof ToggleGroup

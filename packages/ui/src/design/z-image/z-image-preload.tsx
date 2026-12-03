@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { IconPhoto } from '@zcat/ui/icons';
-import { cn } from '@zcat/ui/shadcn';
+import { IconPhoto } from '../../icons/index';
+import { cn } from '../../shadcn/index';
 
 import { Spinner } from '../../shadcn/ui/spinner';
 import { ZView } from '../z-view';

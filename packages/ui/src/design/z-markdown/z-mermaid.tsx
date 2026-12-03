@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { useWatch, useAsyncImport } from '@zcat/ui/hooks';
-import { cn } from '@zcat/ui/shadcn';
+import { useWatch, useAsyncImport } from '../../hooks/index';
+import { cn } from '../../shadcn/index';
 
 import { ZView } from '../z-view';
 

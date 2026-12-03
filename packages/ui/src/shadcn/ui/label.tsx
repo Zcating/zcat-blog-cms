@@ -1,7 +1,7 @@
 import * as LabelPrimitive from '@radix-ui/react-label';
 import * as React from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { cn } from '../lib/utils';
 
 function Label({
   className,

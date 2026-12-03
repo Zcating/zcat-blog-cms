@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { cn, Textarea } from '@zcat/ui/shadcn';
+import { cn, Textarea } from '../../shadcn/index';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 

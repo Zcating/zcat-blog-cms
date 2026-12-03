@@ -12,4 +12,13 @@ function run(command: string, args: string[], options: SpawnOptions = {}) {
 }
 
 const tsupCode = await run('pnpm', ['exec', 'tsup']);
-process.exit(tsupCode);
+if (tsupCode !== 0) {
+  process.exit(tsupCode);
+}
+
+const checkCode = await run('pnpm', [
+  'exec',
+  'tsx',
+  './scripts/check-package-boundary.ts',
+]);
+process.exit(checkCode);

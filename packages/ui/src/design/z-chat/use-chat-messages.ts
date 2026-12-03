@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useMount } from '@zcat/ui/hooks';
+import { useMount } from '../../hooks/index';
 
 import { ZChatController } from './use-chat-controller';
 import { MessageImpl } from './use-chat-message';

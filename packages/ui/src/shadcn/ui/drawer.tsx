@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { cn } from '../lib/utils';
 
 function Drawer({
   ...props

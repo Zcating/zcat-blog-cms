@@ -1,4 +1,4 @@
-import { Checkbox } from '@zcat/ui/shadcn/ui/checkbox';
+import { Checkbox } from '../../shadcn/ui/checkbox';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 

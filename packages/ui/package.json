@@ -8,9 +8,7 @@
   ],
   "type": "module",
   "sideEffects": [
-    "**/*.css",
-    "./src/utils/polyfill.ts",
-    "./dist/index.js"
+    "**/*.css"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,14 +20,6 @@
     "./index.css": {
       "style": "./src/index.css",
       "default": "./src/index.css"
-    },
-    "./shadcn/ui/*": {
-      "types": "./dist/shadcn/ui/*.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./shadcn/lib/*": {
-      "types": "./dist/shadcn/lib/*.d.ts",
-      "default": "./dist/index.js"
     }
   },
   "scripts": {

@@ -1,9 +1,9 @@
 import { cva } from 'class-variance-authority';
 import React from 'react';
 
-import { useScreenSize } from '@zcat/ui/hooks';
-import { cn } from '@zcat/ui/shadcn';
-import { isNumber } from '@zcat/ui/utils';
+import { useScreenSize } from '../../hooks/index';
+import { cn } from '../../shadcn/index';
+import { isNumber } from '../../utils/index';
 
 import { ZView } from '../z-view';
 

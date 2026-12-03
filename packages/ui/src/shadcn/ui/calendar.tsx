@@ -10,8 +10,8 @@ import {
   type DayButton,
 } from 'react-day-picker';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
-import { Button, buttonVariants } from '@zcat/ui/shadcn/ui/button';
+import { cn } from '../lib/utils';
+import { Button, buttonVariants } from './button';
 
 function Calendar({
   className,
