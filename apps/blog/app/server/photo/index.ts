@@ -1,11 +1,14 @@
 import { createServerFn } from '@tanstack/react-start';
 
-import { fetchPhotoList } from './photo-helpers';
-import { GetPhotoListInputSchema, type GetPhotoListInput } from './schemas';
+import { photoListResource } from './photo-helpers';
+import type { GetPhotoListInput } from './schemas';
+
+export function passPhotoListInput(
+  data: unknown,
+): GetPhotoListInput | undefined {
+  return data as GetPhotoListInput | undefined;
+}
 
 export const getPhotoList = createServerFn({ method: 'GET' })
-  .validator(
-    (data: unknown): GetPhotoListInput =>
-      GetPhotoListInputSchema.parse(data ?? {}),
-  )
-  .handler(async ({ data }) => fetchPhotoList(data));
+  .validator(passPhotoListInput)
+  .handler(async ({ data }) => photoListResource.fetch(data));

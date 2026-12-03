@@ -27,6 +27,8 @@
 | ERR0006    | 未知错误。兜底错误码，用于未预期的异常情况。                                                                                                    |
 | ERR0007    | 资源不存在。所请求的资源不存在。它**不是**故障。后端在 HTTP 200 的信封里以它报告；**应用层**据此分类、路由 `throw notFound()`，由根边界产出 404 |
 
+**响应信封与成功码的单一 owner。** 形如 `{ code, message, data }` 的响应信封由 blog 服务端的 envelope 模块唯一解码；blog **不** import 后端 `ResultCode` 源码，blog 的成功码 `'0000'` 只在 blog 的 envelope 模块定义一次（`statistics-api` 暂时保留自己的本地字面量）。非成功且未知的码降级为 `UnknownError`，页面仍能展示 `message`；信封结构畸形或成功信封的 `data` 不合法则抛 `ResponseValidationError`，不再降级为 `UnknownError`。
+
 ## 后端集成 (Backend Integration)
 
 | 术语           | 定义                                                                                                                                         |
