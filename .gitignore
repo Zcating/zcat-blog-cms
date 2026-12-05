@@ -21,6 +21,7 @@ lerna-debug.log*
 # Tests
 /coverage
 /.nyc_output
+/apps/frontend/tests/e2e/.ports.json
 
 # IDEs and editors
 /.idea

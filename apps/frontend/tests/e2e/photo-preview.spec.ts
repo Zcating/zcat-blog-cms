@@ -1,37 +1,14 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { login, readBackendState } from './helpers';
+import { waitForHydration } from './hydration';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
-const PHOTO_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+const PHOTO_BYTES = SEED_PNG_BYTES;
 
 const PHOTO_NAME = '回显测试照片';
-
-interface PhotoRecord {
-  name: string;
-  thumbnailUrl: string;
-}
-
-interface MockState {
-  photoCreates: Array<Record<string, unknown>>;
-  photoCreateResponses: Array<PhotoRecord>;
-}
-
-async function readMockState(request: APIRequestContext): Promise<MockState> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: MockState }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
 
 async function uploadPhoto(page: Page, name: string) {
   await page.getByRole('button', { name: '新增' }).click();
@@ -79,6 +56,7 @@ test.describe('Photo preview and persistence', () => {
     await request.post(`${MOCK_BACKEND_API_URL}/test/reset`);
     await login(page);
     await page.goto('/photos');
+    await waitForHydration(page);
   });
 
   test('a newly uploaded photo is echoed in the grid', async ({
@@ -88,12 +66,12 @@ test.describe('Photo preview and persistence', () => {
     await uploadPhoto(page, PHOTO_NAME);
 
     await expect
-      .poll(async () => (await readMockState(request)).photoCreates.length, {
+      .poll(async () => (await readBackendState(request)).photoCreates.length, {
         timeout: 15000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const expectedSrc = mockObjectUrl(
       state.photoCreateResponses[0].thumbnailUrl,
     );
@@ -126,12 +104,12 @@ test.describe('Photo preview and persistence', () => {
     await uploadPhoto(page, PHOTO_NAME);
 
     await expect
-      .poll(async () => (await readMockState(request)).photoCreates.length, {
+      .poll(async () => (await readBackendState(request)).photoCreates.length, {
         timeout: 15000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const expectedSrc = mockObjectUrl(
       state.photoCreateResponses[0].thumbnailUrl,
     );
