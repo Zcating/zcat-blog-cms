@@ -1,7 +1,13 @@
-import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import CryptoJSW from '@originjs/crypto-js-wasm';
+import { Thumbmark } from '@thumbmarkjs/thumbmarkjs';
 
 const VISIT_RECORD_ENDPOINT = '/api/blog/visitor';
+
+const thumbmark = new Thumbmark({
+  logging: false,
+  collect_beacon: false,
+  exclude: ['speech', 'system.useragent', 'system.browser'],
+});
 
 let md5Loaded = false;
 
@@ -76,9 +82,8 @@ export namespace StatisticsApi {
    * 生成设备ID
    */
   export async function generateDeviceId(): Promise<string> {
-    const fp = await FingerprintJS.load();
-    const result = await fp.get();
-    return result.visitorId;
+    const result = await thumbmark.get();
+    return result.thumbmark;
   }
 
   /**
