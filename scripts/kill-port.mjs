@@ -51,7 +51,10 @@ function getListeningPids() {
   if (fuserOut) {
     return [
       ...new Set(
-        fuserOut.trim().split(/\s+/).filter((p) => /^\d+$/.test(p)),
+        fuserOut
+          .trim()
+          .split(/\s+/)
+          .filter((p) => /^\d+$/.test(p)),
       ),
     ];
   }
