@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { AesCryptoPage } from '@blog/features';
+import { AesCryptoPage } from '@blog/features/toolbox/pages/aes-crypto';
 
 export const Route = createFileRoute('/toolbox/aes-crypto')({
   head: () => ({

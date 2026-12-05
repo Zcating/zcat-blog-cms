@@ -90,6 +90,22 @@
       "rules": {
         "@typescript-eslint/no-explicit-any": "error"
       }
+    },
+    {
+      "files": ["apps/blog/app/routes/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@blog/features",
+                "message": "Import the owning feature subpath (e.g. @blog/features/posts) instead of the @blog/features barrel."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

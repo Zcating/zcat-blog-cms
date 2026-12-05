@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { Base64ToImagePage } from '@blog/features';
+import { Base64ToImagePage } from '@blog/features/toolbox/pages/base64-to-image';
 
 export const Route = createFileRoute('/toolbox/base64-to-image')({
   head: () => ({

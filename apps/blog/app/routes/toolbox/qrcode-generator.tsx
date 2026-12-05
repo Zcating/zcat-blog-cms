@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { QrCodeGeneratorPage } from '@blog/features';
+import { QrCodeGeneratorPage } from '@blog/features/toolbox/pages/qrcode-generator';
 
 export const Route = createFileRoute('/toolbox/qrcode-generator')({
   head: () => ({
