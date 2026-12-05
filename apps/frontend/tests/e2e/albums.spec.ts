@@ -1,26 +1,7 @@
 ﻿import { expect, test } from '@playwright/test';
-import type { Page, APIRequestContext } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
-
-interface TestStateData {
-  albums: Array<{ id: number; name: string; coverId: number | null }>;
-  photos: Array<{ id: number; name: string; albumId: number | null }>;
-}
-
-async function readBackendState(
-  request: APIRequestContext,
-): Promise<TestStateData> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: TestStateData }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
+import { login, readBackendState } from './helpers';
+import { waitForHydration } from './hydration';
 
 test.describe('Albums', () => {
   // Reset shared mock backend state before each test
@@ -30,14 +11,11 @@ test.describe('Albums', () => {
 
   test('list, create, and delete albums', async ({ page }) => {
     // Login first
-    await page.goto('/login');
-    await page.getByLabel('用户名').fill('admin');
-    await page.getByLabel('密码').fill('123456');
-    await page.getByRole('button', { name: '登录' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await login(page);
 
     // Navigate to albums page
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Should show mock album data
@@ -51,6 +29,10 @@ test.describe('Albums', () => {
     // Create a new album
     await page.getByRole('button', { name: '新增相册' }).click();
     const nameInput = page.getByLabel('相册名称');
+    await expect(
+      nameInput,
+      'clicking 新增相册 must mount the album dialog with the 相册名称 field',
+    ).toBeVisible({ timeout: 10000 });
     await nameInput.fill('测试相册');
     await page.getByRole('button', { name: '确定' }).click();
 
@@ -84,13 +66,10 @@ test.describe('Albums', () => {
     page,
   }) => {
     // Login + navigate to /albums
-    await page.goto('/login');
-    await page.getByLabel('用户名').fill('admin');
-    await page.getByLabel('密码').fill('123456');
-    await page.getByRole('button', { name: '登录' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await login(page);
 
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Navigate into the first album detail page via the
@@ -134,6 +113,7 @@ test.describe('Albums', () => {
   }) => {
     await login(page);
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Create a new album.
@@ -180,6 +160,7 @@ test.describe('Albums', () => {
   }) => {
     await login(page);
     await page.goto('/albums');
+    await waitForHydration(page);
     await expect(page.getByText('相册列表')).toBeVisible();
 
     // Delete the '旅行相册' album.
