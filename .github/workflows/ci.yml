@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
-      DATABASE_URL: postgresql://blog_cms_user:ci_placeholder@127.0.0.1:5432/zcat_blog_cms
+      DATABASE_URL: postgresql://ci:ci@ci.invalid:5432/ci
     steps:
       - name: 检出代码
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
