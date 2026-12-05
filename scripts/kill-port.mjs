@@ -1,11 +1,58 @@
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
-const ports = process.argv
-  .slice(2)
-  .map((raw) => Number(raw))
-  .filter((port) => Number.isInteger(port) && port >= 1 && port <= 65535);
+const args = process.argv.slice(2);
+const numericPorts = [];
+const portFiles = [];
+
+for (let index = 0; index < args.length; index++) {
+  const arg = args[index];
+  if (arg === '--from-file') {
+    const filePath = args[index + 1];
+    if (filePath) {
+      portFiles.push(filePath);
+      index++;
+    }
+    continue;
+  }
+  const port = Number(arg);
+  if (Number.isInteger(port) && port >= 1 && port <= 65535) {
+    numericPorts.push(port);
+  }
+}
+
+function readPortsFromFile(filePath) {
+  let raw;
+  try {
+    raw = readFileSync(filePath, 'utf8');
+  } catch {
+    console.log(`[kill-port] 跳过端口文件: ${filePath}`);
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    const values = Array.isArray(parsed) ? parsed : Object.values(parsed);
+    return values.filter(
+      (value) => Number.isInteger(value) && value >= 1 && value <= 65535,
+    );
+  } catch {
+    console.warn(`[kill-port] 端口文件解析失败: ${filePath}`);
+    return [];
+  }
+}
+
+const ports = [
+  ...new Set([
+    ...numericPorts,
+    ...portFiles.flatMap((filePath) => readPortsFromFile(filePath)),
+  ]),
+];
 
 if (ports.length === 0) {
+  if (portFiles.length > 0) {
+    console.log('[kill-port] 没有需要释放的端口');
+    process.exit(0);
+  }
   console.error(`[kill-port] 无效端口: ${process.argv[2] ?? '(空)'}`);
   process.exit(1);
 }
