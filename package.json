@@ -8,7 +8,7 @@
   "main": "index.js",
   "scripts": {
     "prepare": "husky && tsx ./scripts/init-env.ts",
-    "typecheck": "pnpm -r run typecheck",
+    "typecheck": "pnpm -r --no-bail run typecheck",
     "lint": "oxlint .",
     "dev": "pnpm -r --parallel run dev",
     "dev:ui": "pnpm -r --filter=ui run dev",
@@ -16,7 +16,7 @@
     "dev:backend": "pnpm --filter=backend run dev",
     "dev:frontend": "pnpm --filter=frontend run dev",
     "dev:blog": "pnpm --filter=blog run dev",
-    "build": "pnpm -r run build",
+    "build": "pnpm -r --no-bail run build",
     "build:backend": "pnpm --filter=backend run build",
     "build:frontend": "pnpm --filter=frontend run build",
     "build:blog": "pnpm --filter=blog run build",
@@ -31,7 +31,7 @@
     "docker:prod:blog": "tsx ./scripts/docker-push.ts --service blog -y",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "test": "pnpm -r run test"
+    "test": "pnpm -r --no-bail run test"
   },
   "dependencies": {
     "dotenv": "^16.5.0",

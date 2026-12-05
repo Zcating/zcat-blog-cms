@@ -12,6 +12,7 @@
     "start": "node dist/src/main.js",
     "build": "pnpm run db:generate && tsc -p tsconfig.build.json && node scripts/resolve-dist-specifiers.mjs",
     "build:dev": "pnpm run db:generate && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.build.json --noEmit",
     "verify:oss": "npx dotenv -e .env -e ../../.env -- tsx scripts/verify-oss.ts",
     "lint": "oxlint src --fix",
     "test": "vitest run",
