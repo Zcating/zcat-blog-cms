@@ -22,21 +22,21 @@ env:
 jobs:
   gates:
     name: 闸门 · lint / format:check / build / typecheck / test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       DATABASE_URL: postgresql://blog_cms_user:ci_placeholder@127.0.0.1:5432/zcat_blog_cms
     steps:
       - name: 检出代码
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
 
       - name: 安装 pnpm ${{ env.PNPM_VERSION }}
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
         with:
           version: ${{ env.PNPM_VERSION }}
 
       - name: 安装 Node.js ${{ env.NODE_VERSION }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: pnpm
