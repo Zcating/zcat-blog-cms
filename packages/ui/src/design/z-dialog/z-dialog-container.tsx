@@ -56,19 +56,25 @@ export const DialogContainer = React.forwardRef<
   };
 
   const dismissedRef = React.useRef(false);
+  const callbacksRef = React.useRef({ onClose: props.onClose, onDismiss });
+
+  React.useEffect(() => {
+    callbacksRef.current = { onClose: props.onClose, onDismiss };
+  });
+
   const handleDismiss = React.useCallback(() => {
     if (dismissedRef.current) {
       return;
     }
     dismissedRef.current = true;
 
-    if (isFunction(props.onClose)) {
-      props.onClose();
+    if (isFunction(callbacksRef.current.onDismiss)) {
+      callbacksRef.current.onDismiss();
     }
-    if (isFunction(onDismiss)) {
-      onDismiss();
+    if (isFunction(callbacksRef.current.onClose)) {
+      callbacksRef.current.onClose();
     }
-  }, [onDismiss, props]);
+  }, []);
 
   React.useEffect(() => {
     if (open) {
