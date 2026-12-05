@@ -33,6 +33,7 @@ test('login through server function redirects to dashboard after successful subm
 test('authenticated user gets Unauthorized should redirect to login', async ({
   page,
 }) => {
+  // 先登录
   await page.goto('/login');
   await waitForHydration(page);
   await page.getByLabel('用户名').fill('admin');
@@ -76,6 +77,7 @@ test('a second session in the same tab never renders the previous session cached
   page,
   request,
 }) => {
+  // --- 账号 A ---
   await page.goto('/login');
   await waitForHydration(page);
   await page.getByLabel('用户名').fill('user-a');
@@ -145,6 +147,8 @@ test('authenticated SSR HTML carries the dehydrated users/current query', async 
   await page.getByRole('button', { name: '登录' }).click();
   await expect(page).toHaveURL(/\/dashboard(\?|$)/);
 
+  // Re-issue the same GET as the SSR pass so we observe the
+  // server-emitted HTML payload.
   const cookies = await page.context().cookies();
   const cookieHeader = cookies.map((c) => `${c.name}=${c.value}`).join('; ');
   const response = await request.get('/dashboard', {

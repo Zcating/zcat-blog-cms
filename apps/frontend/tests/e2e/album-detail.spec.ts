@@ -2,42 +2,24 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login, readBackendState, type TestStateData } from './helpers';
 import { waitForHydration } from './hydration';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
-const PHOTO_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
-
-interface TestStateData {
-  albums: Array<{
-    id: number;
-    name: string;
-    description: string;
-    coverId: number | null;
-  }>;
-  photos: Array<{ id: number; name: string; albumId: number | null }>;
+async function readAlbum(request: APIRequestContext, id: number) {
+  const album = (await readBackendState(request)).albums.find(
+    (a) => a.id === id,
+  );
+  if (!album) {
+    throw new Error(`album ${id} is missing from the backend state`);
+  }
+  return album;
 }
 
-async function readBackendState(
-  request: APIRequestContext,
-): Promise<TestStateData> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: TestStateData }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
-
-async function openAlbum(page: Page, id = 1) {
-  await page.goto(`/albums/${id}`);
+async function openAlbum(page: Page, album: TestStateData['albums'][number]) {
+  await page.goto(`/albums/${album.id}`);
   await waitForHydration(page);
-  await expect(page.getByText('相册名称：默认相册')).toBeVisible();
+  await expect(page.getByText(`相册名称：${album.name}`)).toBeVisible();
 }
 
 test.describe('Album detail', () => {
@@ -47,23 +29,52 @@ test.describe('Album detail', () => {
 
   test('renders the header, actions, photo grid, and the empty picker state', async ({
     page,
+    request,
   }) => {
     await login(page);
-    await openAlbum(page);
+
+    const album = await readAlbum(request, 1);
+    const albumPhotos = (await readBackendState(request)).photos.filter(
+      (p) => p.albumId === album.id,
+    );
+
+    await openAlbum(page, album);
 
     const content = page.locator('#cms-layout-content');
-    await expect(content.getByText('相册描述：系统默认相册')).toBeVisible();
+    await expect(content.getByText(`相册名称：${album.name}`)).toBeVisible();
     await expect(
-      content.getByRole('button', { name: '编辑相册' }),
+      content.getByText(`相册描述：${album.description}`),
     ).toBeVisible();
+
     await expect(
-      content.getByRole('button', { name: '添加照片' }),
-    ).toBeVisible();
+      content.locator('[data-slot="card"]'),
+      'the photo grid must hold exactly the photos the backend assigns to this album',
+    ).toHaveCount(albumPhotos.length);
+    for (const photo of albumPhotos) {
+      await expect(
+        content.getByText(photo.name, { exact: true }),
+      ).toBeVisible();
+    }
+
+    await content.getByRole('button', { name: '编辑相册' }).click();
+    const editDialog = page.getByRole('dialog');
+    await expect(editDialog.getByLabel('相册名称')).toHaveValue(album.name);
+    await expect(editDialog.getByLabel('相册描述')).toHaveValue(
+      album.description,
+    );
+    await editDialog.getByRole('button', { name: '取消' }).click();
+    await expect(editDialog).toHaveCount(0);
+
+    await content.getByRole('button', { name: '添加照片' }).click();
+    const addDialog = page.getByRole('dialog');
+    await expect(addDialog.getByLabel('照片名称')).toBeVisible();
+    await addDialog.getByRole('button', { name: '取消' }).click();
+    await expect(addDialog).toHaveCount(0);
+
     await expect(
-      content.getByRole('button', { name: '选择照片' }),
-    ).toBeVisible();
-    await expect(content.getByText('风景照', { exact: true })).toBeVisible();
-    await expect(content.getByText('人物照', { exact: true })).toBeVisible();
+      content.locator('[data-slot="card"]'),
+      'cancelling the photo form must leave the album grid untouched',
+    ).toHaveCount(albumPhotos.length);
 
     await content.getByRole('button', { name: '选择照片' }).click();
     const dialog = page.getByRole('dialog');
@@ -78,7 +89,8 @@ test.describe('Album detail', () => {
     request,
   }) => {
     await login(page);
-    await openAlbum(page);
+    const album = await readAlbum(request, 1);
+    await openAlbum(page, album);
 
     await page.getByRole('button', { name: '编辑相册' }).click();
     const dialog = page.getByRole('dialog');
@@ -105,7 +117,8 @@ test.describe('Album detail', () => {
     request,
   }) => {
     await login(page);
-    await openAlbum(page);
+    const album = await readAlbum(request, 1);
+    await openAlbum(page, album);
 
     await page.getByRole('button', { name: '添加照片' }).click();
     const dialog = page.getByRole('dialog');
@@ -114,7 +127,7 @@ test.describe('Album detail', () => {
     await dialog.locator('input[type="file"]').setInputFiles({
       name: 'photo.png',
       mimeType: 'image/png',
-      buffer: PHOTO_BYTES,
+      buffer: SEED_PNG_BYTES,
     });
     await dialog.getByRole('button', { name: '确定' }).click();
 
@@ -128,9 +141,16 @@ test.describe('Album detail', () => {
       )
       .toBe(1);
 
+    const content = page.locator('#cms-layout-content');
+    await expect(content.getByText('相册新增照片')).toBeVisible();
+
+    const albumPhotos = (await readBackendState(request)).photos.filter(
+      (p) => p.albumId === 1,
+    );
     await expect(
-      page.locator('#cms-layout-content').getByText('相册新增照片'),
-    ).toBeVisible();
+      content.locator('[data-slot="card"]'),
+      'the grid must hold every photo the backend assigns to this album',
+    ).toHaveCount(albumPhotos.length);
   });
 
   test('the hover overlay sets and unsets the album cover through the backend', async ({
@@ -138,7 +158,8 @@ test.describe('Album detail', () => {
     request,
   }) => {
     await login(page);
-    await openAlbum(page);
+    const album = await readAlbum(request, 1);
+    await openAlbum(page, album);
 
     const card = page
       .locator('#cms-layout-content [data-slot="card"]')
@@ -167,7 +188,8 @@ test.describe('Album detail', () => {
       data: { collection: 'photos', count: 2 },
     });
     await login(page);
-    await openAlbum(page);
+    const album = await readAlbum(request, 1);
+    await openAlbum(page, album);
 
     await page.getByRole('button', { name: '选择照片' }).click();
     const dialog = page.getByRole('dialog');

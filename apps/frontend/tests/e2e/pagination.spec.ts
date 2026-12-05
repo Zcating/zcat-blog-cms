@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { APIRequestContext, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login } from './helpers';
 import { waitForHydration } from './hydration';
 
 async function seed(
@@ -13,14 +14,6 @@ async function seed(
     data: { collection, count },
   });
   expect(response.ok()).toBe(true);
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
 }
 
 function pageSizeTrigger(page: Page) {
