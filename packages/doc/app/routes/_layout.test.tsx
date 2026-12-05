@@ -7,34 +7,29 @@
  * page reachable by URL while breaking navigation, which no route-table
  * assertion can see. Scoped to `data-slot="sidebar-content"` so document
  * bodies cannot contribute links of their own.
+ *
+ * The route is resolved before React mounts (see `../test-router`), so the
+ * assertions below are plain synchronous queries: the page is already in the
+ * DOM when the test body runs, and nothing here depends on how long the
+ * router or the renderer took.
  */
 
-import { render, screen, waitFor } from '@testing-library/react';
-import {
-  RouterProvider,
-  createMemoryHistory,
-  createRouter,
-} from '@tanstack/react-router';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { DOCUMENT_CONFIGURES } from '../docs';
-import { routeTree } from '../routeTree.gen';
+import { renderRoute } from '../test-router';
 
 const CONFIGURED_URLS = Object.values(DOCUMENT_CONFIGURES).map(
   (configure) => `/${configure.to}`,
 );
 
 function renderSidebar() {
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: ['/button'] }),
-  });
-  render(<RouterProvider router={router} />);
-  return router;
+  return renderRoute('/button');
 }
 
-async function sidebarLinks() {
-  await screen.findByRole('link', { name: '@zcat/ui 文档' });
+function sidebarLinks() {
+  screen.getByRole('link', { name: '@zcat/ui 文档' });
   const content = document.querySelector('[data-slot="sidebar-content"]');
   if (!content) {
     throw new Error('sidebar content region is missing');
@@ -47,17 +42,19 @@ async function sidebarLinks() {
 
 describe('sidebar', () => {
   it('links every configured component to its own document URL', async () => {
-    renderSidebar();
+    await renderSidebar();
 
-    const hrefs = (await sidebarLinks()).map((link) => link.href).sort();
+    const hrefs = sidebarLinks()
+      .map((link) => link.href)
+      .sort();
 
     expect(hrefs).toEqual([...CONFIGURED_URLS].sort());
   });
 
   it('lists each configured component exactly once, with a label', async () => {
-    renderSidebar();
+    await renderSidebar();
 
-    const links = await sidebarLinks();
+    const links = sidebarLinks();
 
     expect(new Set(links.map((link) => link.href)).size).toBe(links.length);
     for (const link of links) {
@@ -66,8 +63,8 @@ describe('sidebar', () => {
   });
 
   it('routes every sidebar href back to the document route', async () => {
-    const router = renderSidebar();
-    const hrefs = (await sidebarLinks()).map((link) => link.href ?? '');
+    const router = await renderSidebar();
+    const hrefs = sidebarLinks().map((link) => link.href ?? '');
 
     for (const href of hrefs) {
       const [, , foundRoute] = router.getMatchedRoutes(href);
@@ -76,15 +73,13 @@ describe('sidebar', () => {
   });
 
   it('keeps the document chrome mounted on a document URL', async () => {
-    const router = renderSidebar();
+    const router = await renderSidebar();
 
-    await waitFor(() => {
-      expect(router.state.matches.map((match) => match.routeId)).toEqual([
-        '__root__',
-        '/_layout',
-        '/_layout/$component',
-      ]);
-    });
+    expect(router.state.matches.map((match) => match.routeId)).toEqual([
+      '__root__',
+      '/_layout',
+      '/_layout/$component',
+    ]);
     expect(screen.getByRole('link', { name: '@zcat/ui 文档' })).toHaveAttribute(
       'href',
       '/',
