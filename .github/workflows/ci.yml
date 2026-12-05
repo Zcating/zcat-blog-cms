@@ -44,7 +44,7 @@ jobs:
       - name: 安装依赖（冻结锁文件）
         id: install
         env:
-          HUSKY: "0"
+          HUSKY: '0'
         run: pnpm install --frozen-lockfile
 
       - name: 闸门 · lint
