@@ -171,23 +171,13 @@ function getDefaultState() {
   return { photos, galleries, galleryDetails, userInfo, articles };
 }
 
-let state = getDefaultState();
-
-function resetState() {
-  state = getDefaultState();
-}
+const state = getDefaultState();
 
 const server = createServer((request, response) => {
   const url = new URL(request.url ?? '/', `http://${request.headers.host}`);
   const { pathname } = url;
 
   if (pathname === '/api/health') {
-    sendJson(response, { ok: true });
-    return;
-  }
-
-  if (pathname === '/api/test/reset' && request.method === 'POST') {
-    resetState();
     sendJson(response, { ok: true });
     return;
   }

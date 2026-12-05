@@ -6,6 +6,7 @@ import {
   MOCK_BUCKET_PATH,
   mockObjectUrl,
 } from './e2e-ports';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
 function sendJson(response: ServerResponse, data: unknown, status = 200) {
   response.writeHead(status, { 'Content-Type': 'application/json' });
@@ -53,10 +54,15 @@ function sendError(
   response.end(JSON.stringify({ code, message, data }));
 }
 
-const SEED_OBJECT = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+const CONTROL_ENDPOINT_METHODS: Record<string, string> = {
+  '/api/test/reset': 'POST',
+  '/api/test/state': 'GET',
+  '/api/test/seed': 'POST',
+  '/api/test/fail-endpoint': 'POST',
+  '/api/test/fail-endpoint/clear': 'POST',
+  '/api/test/invalidate-auth': 'POST',
+  '/api/test/reject-token': 'POST',
+};
 
 const SEED_OBJECT_KEYS = [
   'photos/1.jpg',
@@ -95,7 +101,7 @@ function seedObjects() {
   objects = new Map(
     SEED_OBJECT_KEYS.map((key) => [
       key,
-      { bytes: SEED_OBJECT, contentType: 'image/png' },
+      { bytes: SEED_PNG_BYTES, contentType: 'image/png' },
     ]),
   );
 }
@@ -279,6 +285,21 @@ const server = createServer((request, response) => {
 
   request.on('error', () => undefined);
   request.on('aborted', () => undefined);
+
+  const expectedMethod = CONTROL_ENDPOINT_METHODS[url.pathname];
+  if (expectedMethod && request.method !== expectedMethod) {
+    response.writeHead(405, {
+      'Content-Type': 'application/json',
+      Allow: expectedMethod,
+    });
+    response.end(
+      JSON.stringify({
+        code: '4050',
+        message: `Method Not Allowed: ${request.method} ${url.pathname}`,
+      }),
+    );
+    return;
+  }
 
   // Test helpers (must be first to run before stateful routes)
   if (url.pathname === '/api/test/reset') {
@@ -682,10 +703,12 @@ const server = createServer((request, response) => {
         unknown
       >;
       const album = albums.find((a) => a.id === parsed.id);
-      if (album) {
-        Object.assign(album, parsed);
+      if (!album) {
+        sendError(response, 'ERR0007', '相册不存在', undefined, 200);
+        return;
       }
-      sendJson(response, album || null);
+      Object.assign(album, parsed);
+      sendJson(response, album);
     });
     return;
   }
@@ -758,7 +781,11 @@ const server = createServer((request, response) => {
     request.method === 'GET'
   ) {
     const id = Number(url.pathname.split('/').pop());
-    const album = albums.find((a) => a.id === id) || null;
+    const album = albums.find((a) => a.id === id);
+    if (!album) {
+      sendError(response, 'ERR0007', '相册不存在', undefined, 200);
+      return;
+    }
     sendJson(response, album);
     return;
   }
@@ -855,12 +882,14 @@ const server = createServer((request, response) => {
         unknown
       >;
       const photo = photos.find((p) => p.id === parsed.id);
-      if (photo) {
-        Object.assign(photo, parsed, { updatedAt: new Date().toISOString() });
-        photo.signedUrl = mockObjectUrl(photo.url);
-        photo.signedThumbnailUrl = mockObjectUrl(photo.thumbnailUrl);
+      if (!photo) {
+        sendError(response, 'ERR0007', '照片不存在', undefined, 200);
+        return;
       }
-      sendJson(response, photo ?? null);
+      Object.assign(photo, parsed, { updatedAt: new Date().toISOString() });
+      photo.signedUrl = mockObjectUrl(photo.url);
+      photo.signedThumbnailUrl = mockObjectUrl(photo.thumbnailUrl);
+      sendJson(response, photo);
     });
     return;
   }
@@ -890,7 +919,7 @@ const server = createServer((request, response) => {
     const id = Number(url.searchParams.get('id'));
     const article = articles.find((a) => a.id === id);
     if (!article) {
-      sendJson(response, null);
+      sendError(response, 'ERR0007', '文章不存在', undefined, 200);
       return;
     }
     sendJson(response, article);
@@ -937,10 +966,12 @@ const server = createServer((request, response) => {
         unknown
       >;
       const article = articles.find((a) => a.id === parsed.id);
-      if (article) {
-        Object.assign(article, parsed, { updatedAt: new Date().toISOString() });
+      if (!article) {
+        sendError(response, 'ERR0007', '文章不存在', undefined, 200);
+        return;
       }
-      sendJson(response, article ?? null);
+      Object.assign(article, parsed, { updatedAt: new Date().toISOString() });
+      sendJson(response, article);
     });
     return;
   }
@@ -1009,7 +1040,11 @@ const server = createServer((request, response) => {
     request.method === 'GET'
   ) {
     const id = Number(url.pathname.split('/').pop());
-    const tag = articleTags.find((t) => t.id === id) ?? null;
+    const tag = articleTags.find((t) => t.id === id);
+    if (!tag) {
+      sendError(response, 'ERR0007', '文章标签不存在', undefined, 200);
+      return;
+    }
     sendJson(response, tag);
     return;
   }
@@ -1026,11 +1061,15 @@ const server = createServer((request, response) => {
     request.on('end', () => {
       const parsed = parseJsonBody(body) as { name?: string };
       const tag = articleTags.find((t) => t.id === id);
-      if (tag && parsed.name !== undefined) {
+      if (!tag) {
+        sendError(response, 'ERR0007', '文章标签不存在', undefined, 200);
+        return;
+      }
+      if (parsed.name !== undefined) {
         tag.name = parsed.name;
         tag.updatedAt = new Date().toISOString();
       }
-      sendJson(response, tag ?? null);
+      sendJson(response, tag);
     });
     return;
   }
@@ -1046,13 +1085,12 @@ const server = createServer((request, response) => {
     return;
   }
 
-  response.writeHead(404, { 'Content-Type': 'application/json' });
-  response.end(
-    JSON.stringify({
-      code: '4040',
-      message: `Unhandled mock backend route: ${request.method} ${url.pathname}`,
-      data: null,
-    }),
+  sendError(
+    response,
+    '4040',
+    `Unhandled mock backend route: ${request.method} ${url.pathname}`,
+    undefined,
+    404,
   );
 });
 
