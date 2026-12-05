@@ -1,5 +1,6 @@
 ﻿import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login } from './helpers';
 import { waitForHydration } from './hydration';
 
 test.describe('Photos', () => {
@@ -9,11 +10,7 @@ test.describe('Photos', () => {
 
   test('list, create, and delete photos', async ({ page, request }) => {
     // Login
-    await page.goto('/login');
-    await page.getByLabel('用户名').fill('admin');
-    await page.getByLabel('密码').fill('123456');
-    await page.getByRole('button', { name: '登录' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await login(page);
 
     // Navigate to photos page
     await page.goto('/photos');

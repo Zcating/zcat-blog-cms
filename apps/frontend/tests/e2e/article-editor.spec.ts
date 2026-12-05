@@ -1,27 +1,9 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login, readBackendState } from './helpers';
 import { waitForHydration } from './hydration';
-
-interface TestStateData {
-  articles: Array<{ id: number; title: string; excerpt: string }>;
-}
-
-async function readBackendState(
-  request: APIRequestContext,
-): Promise<TestStateData> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: TestStateData }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
 
 async function openEditor(page: Page, path = '/articles/edit') {
   await page.goto(path);

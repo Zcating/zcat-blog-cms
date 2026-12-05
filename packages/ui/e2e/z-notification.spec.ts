@@ -17,9 +17,13 @@ test.describe('ZNotification', () => {
     await expect(toast).toBeHidden({ timeout: 15_000 });
   });
 
-  test('error toast renders the message', async ({ page }) => {
+  test('error toast renders the message as an error toast', async ({
+    page,
+  }) => {
     await page.getByRole('button', { name: 'Show error toast' }).click();
 
-    await expect(page.getByText('Something failed')).toBeVisible();
+    const toast = page.locator('[data-sonner-toast][data-type="error"]');
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText('Something failed');
   });
 });

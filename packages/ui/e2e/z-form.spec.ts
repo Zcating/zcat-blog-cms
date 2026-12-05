@@ -7,10 +7,13 @@ test.describe('ZForm validation', () => {
     await page.goto('/');
   });
 
-  test('renders the items section title', async ({ page }) => {
-    await expect(
-      page.getByText('Profile section', { exact: true }),
-    ).toBeVisible();
+  test('populates the controls with the form default values', async ({
+    page,
+  }) => {
+    await expect(page.getByLabel('Name')).toHaveValue('Grace Hopper');
+    await expect(page.getByLabel('Bio')).toHaveValue('Compiler pioneer');
+    await expect(page.getByTestId('state-name')).toHaveText('Grace Hopper');
+    await expect(page.getByTestId('state-bio')).toHaveText('Compiler pioneer');
   });
 
   test('submitting invalid values surfaces field errors and does not submit', async ({
@@ -20,6 +23,14 @@ test.describe('ZForm validation', () => {
 
     await expect(page.getByText('Title is required')).toBeVisible();
     await expect(page.getByText('Enter a valid email')).toBeVisible();
+    await expect(page.getByLabel('Title')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    await expect(page.getByLabel('Email')).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
     await expect(page.getByTestId('state-form-submit')).toHaveText('');
   });
 

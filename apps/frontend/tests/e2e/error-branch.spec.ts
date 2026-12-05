@@ -1,16 +1,9 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login, readBackendState } from './helpers';
 import { waitForHydration } from './hydration';
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
 
 async function failEndpoint(
   request: APIRequestContext,
@@ -23,7 +16,7 @@ async function failEndpoint(
     message,
     status: '500',
   });
-  const response = await request.get(
+  const response = await request.post(
     `${MOCK_BACKEND_API_URL}/test/fail-endpoint?${query.toString()}`,
   );
   expect(response.ok()).toBe(true);
@@ -75,12 +68,26 @@ test.describe('Error branches', () => {
     await card.getByRole('button', { name: '编辑' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('名称').fill('无法保存的照片');
-    await dialog.getByRole('button', { name: '保存' }).click();
+    await Promise.all([
+      dialog.getByRole('button', { name: '保存' }).click(),
+      expect(page.getByText('保存失败，请重试')).toBeVisible({
+        timeout: 10000,
+      }),
+    ]);
 
-    await expect(page.getByText('保存失败，请重试')).toBeVisible({
-      timeout: 10000,
-    });
     await expect(page.getByText('Something went wrong!')).toHaveCount(0);
+    await expect(page.getByText('无法保存的照片', { exact: true })).toHaveCount(
+      0,
+    );
+    await expect(page.getByText('风景照', { exact: true })).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          (await readBackendState(request)).photos.find((p) => p.id === 1)
+            ?.name,
+        { timeout: 10000 },
+      )
+      .toBe('风景照');
   });
 
   test('a failed photo delete shows the retry notification and keeps the row', async ({
@@ -98,13 +105,94 @@ test.describe('Error branches', () => {
       .filter({ hasText: '人物照' });
     await card.getByRole('button', { name: '删除' }).click();
     await expect(page.getByText('确定删除照片 人物照 吗？')).toBeVisible();
-    await page.getByRole('button', { name: '确定' }).click();
+    await Promise.all([
+      page.getByRole('button', { name: '确定' }).click(),
+      expect(page.getByText('删除失败，请重试')).toBeVisible({
+        timeout: 10000,
+      }),
+    ]);
 
-    await expect(page.getByText('删除失败，请重试')).toBeVisible({
-      timeout: 10000,
-    });
     await expect(page.getByText('Something went wrong!')).toHaveCount(0);
 
     await expect(card).toHaveCount(1);
+    await expect
+      .poll(
+        async () =>
+          (await readBackendState(request)).photos.some((p) => p.id === 2),
+        { timeout: 10000 },
+      )
+      .toBe(true);
+  });
+
+  test('clearing the injected failure lets the very same request succeed again', async ({
+    page,
+    request,
+  }) => {
+    await login(page);
+    await page.goto('/photos');
+    await waitForHydration(page);
+
+    await failEndpoint(request, '/api/cms/photos/update', 'Injected update');
+
+    await expect
+      .poll(async () => (await readBackendState(request)).endpointFailures, {
+        timeout: 10000,
+      })
+      .toEqual([
+        {
+          path: '/api/cms/photos/update',
+          code: 'ERR9000',
+          message: 'Injected update',
+          status: 500,
+        },
+      ]);
+
+    const card = page
+      .locator('[data-slot="card"]')
+      .filter({ hasText: '风景照' });
+    await card.getByRole('button', { name: '编辑' }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('名称').fill('恢复后的照片');
+    await Promise.all([
+      dialog.getByRole('button', { name: '保存' }).click(),
+      expect(page.getByText('保存失败，请重试')).toBeVisible({
+        timeout: 10000,
+      }),
+    ]);
+
+    await expect(page.getByText('Something went wrong!')).toHaveCount(0);
+    await expect(page.getByText('风景照', { exact: true })).toBeVisible();
+    await expect(page.getByText('恢复后的照片')).toHaveCount(0);
+
+    const cleared = await request.post(
+      `${MOCK_BACKEND_API_URL}/test/fail-endpoint/clear`,
+    );
+    expect(cleared.ok()).toBe(true);
+
+    await expect
+      .poll(async () => (await readBackendState(request)).endpointFailures, {
+        timeout: 10000,
+      })
+      .toEqual([]);
+
+    await card.getByRole('button', { name: '编辑' }).click();
+    const retryDialog = page.getByRole('dialog');
+    await retryDialog.getByLabel('名称').fill('恢复后的照片');
+    await Promise.all([
+      retryDialog.getByRole('button', { name: '保存' }).click(),
+      expect(page.getByText('照片已保存')).toBeVisible({ timeout: 10000 }),
+    ]);
+    await expect(page.getByText('恢复后的照片', { exact: true })).toBeVisible({
+      timeout: 10000,
+    });
+
+    await expect
+      .poll(
+        async () =>
+          (await readBackendState(request)).photos.find((p) => p.id === 1)
+            ?.name,
+        { timeout: 10000 },
+      )
+      .toBe('恢复后的照片');
   });
 });

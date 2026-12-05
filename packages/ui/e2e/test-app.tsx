@@ -61,8 +61,8 @@ function formatArea(value?: string[]) {
 function FormDemo() {
   const form = DemoForm.useForm({
     defaultValues: {
-      name: '',
-      bio: '',
+      name: 'Grace Hopper',
+      bio: 'Compiler pioneer',
       agreed: false,
       fruit: undefined,
       birthDate: undefined,
