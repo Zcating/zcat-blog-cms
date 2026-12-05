@@ -40,7 +40,9 @@ describe('statisticsRoutes', () => {
 
     it('returns error when getStatistics fails', async () => {
       const { getStatistics } = await import('@backend/common');
-      (getStatistics as any).mockReturnValue(Effect.fail(new Error('stats error')));
+      (getStatistics as any).mockReturnValue(
+        Effect.fail(new Error('stats error')),
+      );
       const app = createApp();
 
       const res = await app.request('/statistics/detail');
@@ -65,7 +67,9 @@ describe('statisticsRoutes', () => {
 
     it('returns error when getSummary fails', async () => {
       const { getSummary } = await import('@backend/common');
-      (getSummary as any).mockReturnValue(Effect.fail(new Error('summary error')));
+      (getSummary as any).mockReturnValue(
+        Effect.fail(new Error('summary error')),
+      );
       const app = createApp();
 
       const res = await app.request('/statistics/summary');
@@ -89,7 +93,9 @@ describe('statisticsRoutes', () => {
 
     it('returns error when getChartData fails', async () => {
       const { getChartData } = await import('@backend/common');
-      (getChartData as any).mockReturnValue(Effect.fail(new Error('chart error')));
+      (getChartData as any).mockReturnValue(
+        Effect.fail(new Error('chart error')),
+      );
       const app = createApp();
 
       const res = await app.request('/statistics/chart-data');
