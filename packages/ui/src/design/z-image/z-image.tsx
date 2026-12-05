@@ -1,7 +1,7 @@
 import { cva } from 'class-variance-authority';
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 
 type ContentMode = 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
 

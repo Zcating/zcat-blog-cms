@@ -7,7 +7,7 @@ import zod from 'zod';
 import { describeFormControlContract } from '../z-form/form-control-contract.test-utils';
 import { ZCascader } from './z-cascader';
 
-vi.mock('@zcat/ui/shadcn/ui/popover', async () => {
+vi.mock('../../shadcn/ui/popover', async () => {
   const React = await import('react');
 
   const PopoverContext = React.createContext<{

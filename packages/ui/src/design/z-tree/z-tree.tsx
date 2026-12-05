@@ -1,7 +1,7 @@
 import { ChevronRightIcon, ChevronDownIcon } from 'lucide-react';
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { cn } from '../../shadcn/lib/utils';
 
 import { CascaderOption } from '../types';
 import { ZCollapsible } from '../z-collapsible';

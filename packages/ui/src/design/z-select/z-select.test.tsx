@@ -7,7 +7,7 @@ import zod from 'zod';
 import { describeFormControlContract } from '../z-form/form-control-contract.test-utils';
 import { ZSelect } from './z-select';
 
-vi.mock('@zcat/ui/shadcn/ui/select', async () => {
+vi.mock('../../shadcn/ui/select', async () => {
   const React = await import('react');
 
   interface SelectContextValue {

@@ -5,8 +5,8 @@ import {
   type SyntaxHighlighterProps,
 } from 'react-syntax-highlighter';
 
-import { useAsyncImport, useWatch } from '@zcat/ui/hooks';
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { useAsyncImport, useWatch } from '../../hooks/index';
+import { cn } from '../../shadcn/lib/utils';
 
 import { getLanguageLoader } from './language-loader-map';
 import { ZCodeCard } from './z-code-card';

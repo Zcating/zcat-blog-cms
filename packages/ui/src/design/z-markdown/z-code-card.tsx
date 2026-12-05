@@ -1,17 +1,17 @@
 import { ChevronDown, Copy } from 'lucide-react';
 import React from 'react';
 
-import { FoldAnimation } from '@zcat/ui/animation';
-import { useToggleValue } from '@zcat/ui/hooks';
+import { FoldAnimation } from '../../animation/index';
+import { useToggleValue } from '../../hooks/index';
 import {
   Card,
   CardAction,
   CardContent,
   CardHeader,
   CardTitle,
-} from '@zcat/ui/shadcn';
-import { cn } from '@zcat/ui/shadcn/lib/utils';
-import { copyToClipboard } from '@zcat/ui/utils';
+} from '../../shadcn/index';
+import { cn } from '../../shadcn/lib/utils';
+import { copyToClipboard } from '../../utils/index';
 
 import { Button } from '../../shadcn/ui/button';
 

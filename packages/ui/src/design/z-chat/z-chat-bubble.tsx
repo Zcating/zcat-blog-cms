@@ -1,7 +1,7 @@
 import { Copy, RefreshCw } from 'lucide-react';
 import React from 'react';
 
-import { copyToClipboard } from '@zcat/ui/utils';
+import { copyToClipboard } from '../../utils/index';
 
 import { cn } from '../../shadcn/lib/utils';
 import { ZButton } from '../z-button/z-button';

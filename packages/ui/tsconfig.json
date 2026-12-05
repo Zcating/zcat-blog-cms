@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
     "types": ["node", "vitest/globals", "@testing-library/jest-dom"],
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
     "moduleResolution": "bundler",
@@ -9,13 +9,7 @@
     "rootDir": ".",
     "outDir": "dist",
     "declaration": true,
-    "composite": true,
-    "paths": {
-      "@zcat/ui": ["./src/index.ts"],
-      "@zcat/ui/*": ["./src/*"],
-      "@zcat/ui/shadcn": ["./src/shadcn/index.ts"],
-      "@zcat/ui/shadcn/*": ["./src/shadcn/*"]
-    }
+    "composite": true
   },
   "include": [
     "src/**/*",

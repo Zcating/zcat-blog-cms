@@ -2,7 +2,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from 'gsap';
 import React, { useRef } from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { cn } from '../shadcn/lib/utils';
 
 import { useConstant } from '../hooks';
 

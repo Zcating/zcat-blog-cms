@@ -1,7 +1,7 @@
 import * as AvatarPrimitive from '@radix-ui/react-avatar';
 import { cva } from 'class-variance-authority';
 
-import { Avatar, AvatarFallback, AvatarImage } from '@zcat/ui/shadcn';
+import { Avatar, AvatarFallback, AvatarImage } from '../../shadcn/index';
 
 import type React from 'react';
 

@@ -11,7 +11,7 @@ const forwarded = vi.hoisted(() => ({
   props: [] as Record<string, unknown>[],
 }));
 
-vi.mock('@zcat/ui/shadcn/ui/checkbox', async () => {
+vi.mock('../../shadcn/ui/checkbox', async () => {
   const React = await import('react');
   const Checkbox = React.forwardRef<
     HTMLButtonElement,

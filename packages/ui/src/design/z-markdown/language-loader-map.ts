@@ -1,4 +1,4 @@
-import { isFunction } from '@zcat/ui/utils';
+import { isFunction } from '../../utils/index';
 
 type LoaderType = { default: () => any };
 

@@ -1,4 +1,4 @@
-import { useConstant } from '@zcat/ui/hooks';
+import { useConstant } from '../../hooks/index';
 
 import { Message, MessageImpl } from './use-chat-message';
 

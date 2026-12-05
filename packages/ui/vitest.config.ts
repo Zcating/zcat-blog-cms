@@ -24,7 +24,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.{test,spec}.tsx', 'src/**/*.{test,spec}.ts'],
+    include: [
+      'src/**/*.{test,spec}.tsx',
+      'src/**/*.{test,spec}.ts',
+      'scripts/**/*.{test,spec}.ts',
+    ],
     server: {
       deps: {
         inline: [/^@radix-ui\//],

@@ -7,7 +7,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from '@zcat/ui/shadcn/ui/card';
+} from '../../shadcn/ui/card';
 
 export type ZFormItemsProps = React.ComponentProps<'div'> & {
   title?: string;
