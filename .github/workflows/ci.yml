@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, dev]
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 22.23.5
+  PNPM_VERSION: 12.26.0
+
+jobs:
+  gates:
+    name: 闸门 · lint / format:check / build / typecheck / test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: postgresql://ci:ci@ci.invalid:5432/ci
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 安装 pnpm ${{ env.PNPM_VERSION }}
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: 安装 Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+
+      - name: 安装依赖（冻结锁文件）
+        id: install
+        env:
+          HUSKY: '0'
+        run: pnpm install --frozen-lockfile
+
+      - name: 闸门 · lint
+        id: gate_lint
+        continue-on-error: true
+        run: pnpm lint
+
+      - name: 闸门 · format:check
+        id: gate_format
+        continue-on-error: true
+        run: pnpm format:check
+
+      - name: 闸门 · build
+        id: gate_build
+        continue-on-error: true
+        run: pnpm build
+
+      - name: 闸门 · typecheck
+        id: gate_typecheck
+        continue-on-error: true
+        if: steps.gate_build.outcome == 'success'
+        run: pnpm typecheck
+
+      - name: 闸门 · test
+        id: gate_test
+        continue-on-error: true
+        if: steps.gate_build.outcome == 'success'
+        run: pnpm test
+
+      - name: 汇总闸门结果
+        if: always()
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          LINT_OUTCOME: ${{ steps.gate_lint.outcome }}
+          FORMAT_OUTCOME: ${{ steps.gate_format.outcome }}
+          BUILD_OUTCOME: ${{ steps.gate_build.outcome }}
+          TYPECHECK_OUTCOME: ${{ steps.gate_typecheck.outcome }}
+          TEST_OUTCOME: ${{ steps.gate_test.outcome }}
+        run: |
+          {
+            echo "## 闸门结果"
+            echo ""
+            echo "| 闸门 | 根脚本 | 结果 |"
+            echo "| --- | --- | --- |"
+            echo "| install | \`pnpm install --frozen-lockfile\` | $INSTALL_OUTCOME |"
+            echo "| lint | \`pnpm lint\` | $LINT_OUTCOME |"
+            echo "| format:check | \`pnpm format:check\` | $FORMAT_OUTCOME |"
+            echo "| build | \`pnpm build\` | $BUILD_OUTCOME |"
+            echo "| typecheck | \`pnpm typecheck\` | $TYPECHECK_OUTCOME |"
+            echo "| test | \`pnpm test\` | $TEST_OUTCOME |"
+            echo ""
+            echo "Node $NODE_VERSION · pnpm $PNPM_VERSION"
+            echo ""
+            echo "> \`pnpm -r\` 失败即中止：首个失败会中断同批其余包，failure 只代表聚合闸门失败。"
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          for outcome in "$INSTALL_OUTCOME" "$LINT_OUTCOME" "$FORMAT_OUTCOME" "$BUILD_OUTCOME" "$TEST_OUTCOME"; do
+            if [ "$outcome" != "success" ]; then
+              echo "闸门未通过: $outcome"
+              status=1
+            fi
+          done
+          if [ "$TYPECHECK_OUTCOME" != "success" ] && [ "$BUILD_OUTCOME" = "success" ]; then
+            echo "闸门未通过: $TYPECHECK_OUTCOME"
+            status=1
+          fi
+          exit "$status"
