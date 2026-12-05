@@ -1,3 +1,4 @@
+import { Skeleton, ZView } from '@zcat/ui';
 import { createFileRoute } from '@tanstack/react-router';
 
 import { loadPaginatedList, pageParamSchema } from '@blog/common';
@@ -38,4 +39,18 @@ export const Route = createFileRoute('/_blog/post-board')({
   }),
   loader: ({ location }) => loader({ search: location.search }),
   component: PostBoardPage,
+  pendingComponent: PostBoardPendingFallback,
 });
+
+export function PostBoardPendingFallback() {
+  return (
+    <ZView className="flex flex-col items-center overflow-x-hidden">
+      <ZView className="w-full max-w-4xl space-y-4">
+        <Skeleton className="h-8 w-32" />
+        {Array.from({ length: 5 }, (_, index) => index).map((index) => (
+          <Skeleton key={index} className="h-40 w-full rounded-xl" />
+        ))}
+      </ZView>
+    </ZView>
+  );
+}
