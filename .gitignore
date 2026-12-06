@@ -21,6 +21,7 @@ lerna-debug.log*
 # Tests
 /coverage
 /.nyc_output
+/apps/frontend/tests/e2e/.ports.json
 
 # IDEs and editors
 /.idea
@@ -72,7 +73,7 @@ report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 .qwen/
 .codebuddy/
 .agents/
-.github/
+.github/copilot-instructions/
 .slim/
 
 docs/planning/
