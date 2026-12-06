@@ -2,10 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BackendUrlMissingError } from '@blog/server/env';
 import { ApiErrorException } from '@blog/server/errors';
-import { ResponseValidationError } from '@blog/server/result';
+import { ResponseValidationError } from '@blog/server/envelope';
 
 import { getUserInfo } from './index';
-import { fetchUserInfo } from './user-helpers';
+import { userInfoResource } from './user-helpers';
 
 const ORIGINAL_BACKEND_URL = process.env.BACKEND_API_URL;
 
@@ -59,7 +59,9 @@ describe('fetchUserInfo', () => {
       });
     });
 
-    const result = await fetchUserInfo({ fetch: fetchImpl });
+    const result = await userInfoResource.fetch(undefined, {
+      fetch: fetchImpl,
+    });
 
     expect(result.name).toBe('zcat');
     expect(result.contact.email).toBe('a@b.com');
@@ -76,7 +78,9 @@ describe('fetchUserInfo', () => {
       }),
     );
 
-    const result = await fetchUserInfo({ fetch: fetchImpl });
+    const result = await userInfoResource.fetch(undefined, {
+      fetch: fetchImpl,
+    });
 
     expect(result.contact).toEqual({ email: '', github: '' });
   });
@@ -90,7 +94,9 @@ describe('fetchUserInfo', () => {
       }),
     );
 
-    const result = await fetchUserInfo({ fetch: fetchImpl });
+    const result = await userInfoResource.fetch(undefined, {
+      fetch: fetchImpl,
+    });
 
     expect(result.contact).toEqual({ email: '', github: '' });
   });
@@ -100,9 +106,9 @@ describe('fetchUserInfo', () => {
       jsonResponse({ code: 'ERR0003', message: '数据库异常' }),
     );
 
-    await expect(fetchUserInfo({ fetch: fetchImpl })).rejects.toBeInstanceOf(
-      ApiErrorException,
-    );
+    await expect(
+      userInfoResource.fetch(undefined, { fetch: fetchImpl }),
+    ).rejects.toBeInstanceOf(ApiErrorException);
   });
 
   it('throws ResponseValidationError when a required field is missing', async () => {
@@ -114,26 +120,26 @@ describe('fetchUserInfo', () => {
       }),
     );
 
-    await expect(fetchUserInfo({ fetch: fetchImpl })).rejects.toBeInstanceOf(
-      ResponseValidationError,
-    );
+    await expect(
+      userInfoResource.fetch(undefined, { fetch: fetchImpl }),
+    ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
   it('throws ResponseValidationError when the body has no envelope', async () => {
     const fetchImpl = makeFetch(() => jsonResponse({ unexpected: true }));
 
-    await expect(fetchUserInfo({ fetch: fetchImpl })).rejects.toBeInstanceOf(
-      ResponseValidationError,
-    );
+    await expect(
+      userInfoResource.fetch(undefined, { fetch: fetchImpl }),
+    ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
   it('throws BackendUrlMissingError when BACKEND_API_URL is absent', async () => {
     delete process.env.BACKEND_API_URL;
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
-    await expect(fetchUserInfo({ fetch: fetchImpl })).rejects.toBeInstanceOf(
-      BackendUrlMissingError,
-    );
+    await expect(
+      userInfoResource.fetch(undefined, { fetch: fetchImpl }),
+    ).rejects.toBeInstanceOf(BackendUrlMissingError);
   });
 });
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": [],
+  "jsPlugins": [
+    {
+      "name": "start",
+      "specifier": "./start-plugin.mjs"
+    }
+  ],
+  "rules": {
+    "start/top-level-create-server-fn": "error"
+  }
+}
