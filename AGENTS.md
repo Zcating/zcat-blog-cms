@@ -110,6 +110,10 @@
 
 ## Agent skills
 
+### E2E 测试（端到端测试）
+
+三套 Playwright e2e 的运行方式、mock 后端架构与响应信封约定。详见 `docs/agents/e2e.md`。
+
 ### Issue tracker（Issue 追踪）
 
 本仓库的 Issue 与规格文档存放于 GitHub Issues，使用 `gh` CLI 操作。详见 `docs/agents/issue-tracker.md`。

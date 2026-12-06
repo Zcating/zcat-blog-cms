@@ -44,6 +44,8 @@ export interface ContaienrRef {
   close(): void;
 }
 
+const EXIT_ANIMATION_MS = 300;
+
 export const DialogContainer = React.forwardRef<
   ContaienrRef,
   ZDialogContainerProps
@@ -53,17 +55,34 @@ export const DialogContainer = React.forwardRef<
     setOpen(false);
   };
 
-  const handleAnimationEnd = (event: React.AnimationEvent<HTMLDivElement>) => {
-    if (event.animationName !== 'exit') {
+  const dismissedRef = React.useRef(false);
+  const callbacksRef = React.useRef({ onClose: props.onClose, onDismiss });
+
+  React.useEffect(() => {
+    callbacksRef.current = { onClose: props.onClose, onDismiss };
+  });
+
+  const handleDismiss = React.useCallback(() => {
+    if (dismissedRef.current) {
       return;
     }
-    if (isFunction(onDismiss)) {
-      onDismiss();
+    dismissedRef.current = true;
+
+    if (isFunction(callbacksRef.current.onDismiss)) {
+      callbacksRef.current.onDismiss();
     }
-    if (isFunction(props.onClose)) {
-      props.onClose();
+    if (isFunction(callbacksRef.current.onClose)) {
+      callbacksRef.current.onClose();
     }
-  };
+  }, []);
+
+  React.useEffect(() => {
+    if (open) {
+      return;
+    }
+    const timer = setTimeout(handleDismiss, EXIT_ANIMATION_MS);
+    return () => clearTimeout(timer);
+  }, [open, handleDismiss]);
 
   React.useImperativeHandle(ref, () => ({
     close: handleClose,
@@ -80,7 +99,6 @@ export const DialogContainer = React.forwardRef<
       <DialogContent
         className={cn(props.contentContainerClassName, 'space-y-2')}
         backdropClose={props.backdropClose}
-        onAnimationEnd={handleAnimationEnd}
         showCloseButton={props.showCloseButton}
       >
         {props.title && (

@@ -1,44 +1,16 @@
 import { createHash } from 'node:crypto';
 
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { login, readBackendState } from './helpers';
+import { waitForHydration } from './hydration';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
-const AVATAR_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+const AVATAR_BYTES = SEED_PNG_BYTES;
 
 const AVATAR_KEY_SHAPE = /^user\/\d+-\d+\.png$/;
-
-interface StoredUpload {
-  key: string;
-  size: number;
-  contentType: string;
-  etag: string;
-  md5: string;
-  bodyBase64: string;
-}
-
-interface MockState {
-  uploads: StoredUpload[];
-  userInfoUpdates: Array<Record<string, unknown>>;
-  userInfoUpdateResponses: Array<Record<string, unknown>>;
-}
-
-async function readMockState(request: APIRequestContext): Promise<MockState> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: MockState }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
 
 async function saveAvatar(
   page: Page,
@@ -66,6 +38,7 @@ test.describe('Avatar upload', () => {
   }) => {
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
 
     await saveAvatar(page, {
       name: 'avatar.png',
@@ -74,12 +47,15 @@ test.describe('Avatar upload', () => {
     });
 
     await expect
-      .poll(async () => (await readMockState(request)).userInfoUpdates.length, {
-        timeout: 10000,
-      })
+      .poll(
+        async () => (await readBackendState(request)).userInfoUpdates.length,
+        {
+          timeout: 10000,
+        },
+      )
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const posted = state.userInfoUpdates[0];
 
     expect(typeof posted.avatar).toBe('string');
@@ -123,6 +99,7 @@ test.describe('Avatar upload', () => {
   }) => {
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
 
     await saveAvatar(page, {
       name: 'avatar.png',
@@ -131,12 +108,15 @@ test.describe('Avatar upload', () => {
     });
 
     await expect
-      .poll(async () => (await readMockState(request)).userInfoUpdates.length, {
-        timeout: 10000,
-      })
+      .poll(
+        async () => (await readBackendState(request)).userInfoUpdates.length,
+        {
+          timeout: 10000,
+        },
+      )
       .toBe(1);
 
-    const firstPosted = (await readMockState(request)).userInfoUpdates[0];
+    const firstPosted = (await readBackendState(request)).userInfoUpdates[0];
 
     await page.getByRole('button', { name: '编辑' }).click();
     await page.getByRole('textbox').first().fill('ResavedAdmin');
@@ -144,12 +124,15 @@ test.describe('Avatar upload', () => {
     await expect(page.getByRole('button', { name: '编辑' })).toBeVisible();
 
     await expect
-      .poll(async () => (await readMockState(request)).userInfoUpdates.length, {
-        timeout: 10000,
-      })
+      .poll(
+        async () => (await readBackendState(request)).userInfoUpdates.length,
+        {
+          timeout: 10000,
+        },
+      )
       .toBe(2);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const secondPosted = state.userInfoUpdates[1];
 
     expect(state.uploads).toHaveLength(1);

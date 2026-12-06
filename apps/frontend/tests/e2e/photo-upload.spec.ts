@@ -1,33 +1,14 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
+import { login, readBackendState } from './helpers';
+import { waitForHydration } from './hydration';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
-const PHOTO_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+const PHOTO_BYTES = SEED_PNG_BYTES;
 
 const ORIGINAL_KEY_SHAPE = /^photos\/\d+-\d+\.png$/;
 const THUMBNAIL_KEY_SHAPE = /^photos\/\d+-\d+\.thumbnail\.png$/;
-
-interface StoredUpload {
-  key: string;
-  size: number;
-  contentType: string;
-  bodyBase64: string;
-}
-
-interface MockState {
-  uploads: StoredUpload[];
-  photoCreates: Array<Record<string, unknown>>;
-  photoCreateResponses: Array<Record<string, unknown>>;
-}
-
-async function readMockState(request: APIRequestContext): Promise<MockState> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: MockState }).data;
-}
 
 test.describe('Photo upload', () => {
   test.beforeEach(async ({ request }) => {
@@ -38,13 +19,10 @@ test.describe('Photo upload', () => {
     page,
     request,
   }) => {
-    await page.goto('/login');
-    await page.getByLabel('用户名').fill('admin');
-    await page.getByLabel('密码').fill('123456');
-    await page.getByRole('button', { name: '登录' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await login(page);
 
     await page.goto('/photos');
+    await waitForHydration(page);
     await page.getByRole('button', { name: '新增' }).click();
     await page.getByLabel('名称').fill('上传测试照片');
     await page.locator('[role="dialog"] input[type="file"]').setInputFiles({
@@ -55,12 +33,12 @@ test.describe('Photo upload', () => {
     await page.getByRole('button', { name: '确定' }).click();
 
     await expect
-      .poll(async () => (await readMockState(request)).photoCreates.length, {
+      .poll(async () => (await readBackendState(request)).photoCreates.length, {
         timeout: 15000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const posted = state.photoCreates[0];
 
     expect(typeof posted.url).toBe('string');

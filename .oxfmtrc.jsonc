@@ -4,5 +4,10 @@
   "trailingComma": "all",
   "printWidth": 80,
   "endOfLine": "lf",
-  "ignorePatterns": ["**/build/**", "**/dist/**", "**/node_modules/**"],
+  "ignorePatterns": [
+    "**/build/**",
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/routeTree.gen.ts",
+  ],
 }
