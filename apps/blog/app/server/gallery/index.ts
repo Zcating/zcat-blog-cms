@@ -1,23 +1,22 @@
 import { createServerFn } from '@tanstack/react-start';
 
-import { fetchGalleryDetail, fetchGalleryList } from './gallery-helpers';
-import {
-  GetGalleryDetailInputSchema,
-  GetGalleryListInputSchema,
-  type GetGalleryDetailInput,
-  type GetGalleryListInput,
-} from './schemas';
+import { galleryDetailResource, galleryListResource } from './gallery-helpers';
+import type { GetGalleryDetailInput, GetGalleryListInput } from './schemas';
+
+export function passGalleryListInput(
+  data: unknown,
+): GetGalleryListInput | undefined {
+  return data as GetGalleryListInput | undefined;
+}
+
+export function passGalleryDetailInput(data: unknown): GetGalleryDetailInput {
+  return data as GetGalleryDetailInput;
+}
 
 export const getGalleryList = createServerFn({ method: 'GET' })
-  .validator(
-    (data: unknown): GetGalleryListInput =>
-      GetGalleryListInputSchema.parse(data ?? {}),
-  )
-  .handler(async ({ data }) => fetchGalleryList(data));
+  .validator(passGalleryListInput)
+  .handler(async ({ data }) => galleryListResource.fetch(data));
 
 export const getGalleryDetail = createServerFn({ method: 'GET' })
-  .validator(
-    (data: unknown): GetGalleryDetailInput =>
-      GetGalleryDetailInputSchema.parse(data),
-  )
-  .handler(async ({ data }) => fetchGalleryDetail(data));
+  .validator(passGalleryDetailInput)
+  .handler(async ({ data }) => galleryDetailResource.fetch(data));

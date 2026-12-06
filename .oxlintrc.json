@@ -9,7 +9,8 @@
     "**/build/**",
     "**/dist/**",
     "**/node_modules/**",
-    "**/.react-router/**"
+    "**/.react-router/**",
+    "tools/oxlint/fixtures/**"
   ],
   "options": {
     "denyWarnings": true,
@@ -44,6 +45,18 @@
     "vitest/require-mock-type-parameters": "off"
   },
   "overrides": [
+    {
+      "files": ["apps/*/app/server/**/*.{ts,tsx}"],
+      "jsPlugins": [
+        {
+          "name": "start",
+          "specifier": "./tools/oxlint/start-plugin.mjs"
+        }
+      ],
+      "rules": {
+        "start/top-level-create-server-fn": "error"
+      }
+    },
     {
       "files": [
         "apps/backend/**/*.{js,cjs,mjs,ts,cts,mts}",

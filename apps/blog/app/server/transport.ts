@@ -1,10 +1,9 @@
-import { ApiErrorException, envelopeToApiError } from './errors';
+import { ApiErrorException } from './errors';
 import {
-  parseEnvelope,
+  decodeEnvelope,
   responseValidationError,
-  ResponseValidationError,
   type DataSchema,
-} from './result';
+} from './envelope';
 
 export interface BackendEnv {
   resolveBaseUrl: () => string;
@@ -16,12 +15,6 @@ export type FetchLike = (
 ) => Promise<Response>;
 
 const defaultFetch: FetchLike = (input, init) => fetch(input, init);
-
-interface JsonEnvelope {
-  code: string;
-  message: string;
-  data: unknown;
-}
 
 export interface GetJsonOptions<T> {
   path: string;
@@ -58,12 +51,6 @@ function resolveUrl(
   }`;
 }
 
-function isEnvelope(body: unknown): body is JsonEnvelope {
-  return (
-    !!body && typeof body === 'object' && 'code' in body && 'message' in body
-  );
-}
-
 async function sendAndParse<T>(
   url: string,
   fetchImpl: FetchLike,
@@ -83,41 +70,11 @@ async function sendAndParse<T>(
     ]);
   }
 
-  if (!isEnvelope(body)) {
-    throw responseValidationError(
-      'Response is missing the { code, message, data } envelope',
-      body,
-    );
+  const decoded = decodeEnvelope<T>(body, dataSchema);
+  if (!decoded.ok) {
+    throw new ApiErrorException(decoded.error);
   }
-
-  if (body.code !== '0000') {
-    const apiError = envelopeToApiError(body);
-    if (apiError) {
-      throw new ApiErrorException(apiError);
-    }
-    throw responseValidationError(
-      'Non-success response with no ApiError mapping',
-      body,
-    );
-  }
-
-  try {
-    return parseEnvelope<T>(body, dataSchema);
-  } catch (error) {
-    if (error instanceof ResponseValidationError) {
-      throw error;
-    }
-    throw responseValidationError(
-      'Success envelope failed schema validation',
-      body,
-      [
-        {
-          path: 'envelope',
-          message: error instanceof Error ? error.message : String(error),
-        },
-      ],
-    );
-  }
+  return decoded.data;
 }
 
 export async function getJson<T = unknown>(
