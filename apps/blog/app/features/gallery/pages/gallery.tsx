@@ -1,5 +1,6 @@
 import {
   Card,
+  IconPhoto,
   StaggerReveal,
   ZImagePreload,
   ZPagination,
@@ -8,7 +9,7 @@ import {
 } from '@zcat/ui';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 
-import { usePageNavigation } from '@blog/common';
+import { PaginatedListEmpty, usePageNavigation } from '@blog/common';
 
 import type { Gallery } from '@blog/server/gallery/schemas';
 
@@ -18,6 +19,7 @@ export function GalleryPage() {
   const navigate = useNavigate();
   const { pagination, page } = routeApi.useLoaderData();
   const goToPage = usePageNavigation('/gallery');
+  const isEmpty = pagination.data.length === 0;
 
   const handleClick = (value: Gallery) => {
     navigate({ to: '/gallery/$id', params: { id: String(value.id) } });
@@ -31,27 +33,37 @@ export function GalleryPage() {
             一些我拍的照片
           </ZView>
         </StaggerReveal>
-        <StaggerReveal
-          className="w-full h-full flex flex-col items-center gap-10"
-          selector="[data-gallery-item='true']"
-          direction="bottom"
-          dependencies={[pagination.data]}
-        >
-          <ZWaterfall
-            data-gallery-item="true"
-            columnCountConfig={{ sm: 2, lg: 3 }}
-            columnCount={4}
-            data={pagination.data}
-            renderItem={(gallery) => (
-              <PhotoItem value={gallery} onClick={handleClick} />
-            )}
+        {isEmpty ? (
+          <PaginatedListEmpty
+            icon={<IconPhoto className="size-12" />}
+            title="还没有相册"
+            description="这里还没有可展示的相册，稍后再来看看吧。"
           />
-        </StaggerReveal>
-        <ZPagination
-          page={page}
-          totalPages={pagination.totalPages}
-          onPageChange={goToPage}
-        />
+        ) : (
+          <>
+            <StaggerReveal
+              className="w-full h-full flex flex-col items-center gap-10"
+              selector="[data-gallery-item='true']"
+              direction="bottom"
+              dependencies={[pagination.data]}
+            >
+              <ZWaterfall
+                data-gallery-item="true"
+                columnCountConfig={{ sm: 2, lg: 3 }}
+                columnCount={4}
+                data={pagination.data}
+                renderItem={(gallery) => (
+                  <PhotoItem value={gallery} onClick={handleClick} />
+                )}
+              />
+            </StaggerReveal>
+            <ZPagination
+              page={page}
+              totalPages={pagination.totalPages}
+              onPageChange={goToPage}
+            />
+          </>
+        )}
       </ZView>
     </ZView>
   );

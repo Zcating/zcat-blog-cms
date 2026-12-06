@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { IpLookupPage } from '@blog/features';
+import { IpLookupPage } from '@blog/features/toolbox/pages/ip-lookup';
 
 export const Route = createFileRoute('/toolbox/ip-lookup')({
   head: () => ({

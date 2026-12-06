@@ -9,7 +9,8 @@
     "**/build/**",
     "**/dist/**",
     "**/node_modules/**",
-    "**/.react-router/**"
+    "**/.react-router/**",
+    "tools/oxlint/fixtures/**"
   ],
   "options": {
     "denyWarnings": true,
@@ -44,6 +45,18 @@
     "vitest/require-mock-type-parameters": "off"
   },
   "overrides": [
+    {
+      "files": ["apps/*/app/server/**/*.{ts,tsx}"],
+      "jsPlugins": [
+        {
+          "name": "start",
+          "specifier": "./tools/oxlint/start-plugin.mjs"
+        }
+      ],
+      "rules": {
+        "start/top-level-create-server-fn": "error"
+      }
+    },
     {
       "files": [
         "apps/backend/**/*.{js,cjs,mjs,ts,cts,mts}",
@@ -89,6 +102,22 @@
       ],
       "rules": {
         "@typescript-eslint/no-explicit-any": "error"
+      }
+    },
+    {
+      "files": ["apps/blog/app/routes/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@blog/features",
+                "message": "Import the owning feature subpath (e.g. @blog/features/posts) instead of the @blog/features barrel."
+              }
+            ]
+          }
+        ]
       }
     },
     {

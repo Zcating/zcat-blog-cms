@@ -1,23 +1,22 @@
 import { createServerFn } from '@tanstack/react-start';
 
-import { fetchArticleDetail, fetchArticleList } from './article-helpers';
-import {
-  GetArticleDetailInputSchema,
-  GetArticleListInputSchema,
-  type GetArticleDetailInput,
-  type GetArticleListInput,
-} from './schemas';
+import { articleDetailResource, articleListResource } from './article-helpers';
+import type { GetArticleDetailInput, GetArticleListInput } from './schemas';
+
+export function passArticleListInput(
+  data: unknown,
+): GetArticleListInput | undefined {
+  return data as GetArticleListInput | undefined;
+}
+
+export function passArticleDetailInput(data: unknown): GetArticleDetailInput {
+  return data as GetArticleDetailInput;
+}
 
 export const getArticleList = createServerFn({ method: 'GET' })
-  .validator(
-    (data: unknown): GetArticleListInput =>
-      GetArticleListInputSchema.parse(data ?? {}),
-  )
-  .handler(async ({ data }) => fetchArticleList(data));
+  .validator(passArticleListInput)
+  .handler(async ({ data }) => articleListResource.fetch(data));
 
 export const getArticleDetail = createServerFn({ method: 'GET' })
-  .validator(
-    (data: unknown): GetArticleDetailInput =>
-      GetArticleDetailInputSchema.parse(data),
-  )
-  .handler(async ({ data }) => fetchArticleDetail(data));
+  .validator(passArticleDetailInput)
+  .handler(async ({ data }) => articleDetailResource.fetch(data));
