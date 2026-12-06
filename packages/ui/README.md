@@ -17,7 +17,9 @@ import '@zcat/ui/index.css';
 
 Chrome 119+、Safari 17.4+、Firefox 121+。
 
-库不再提供 `Promise` polyfill，也不再在 import 时改写全局对象。`ZDialog` 等组件依赖原生 `Promise.withResolvers`；低于上述基线的浏览器需要消费方自行提供 polyfill。
+库不再提供 `Promise` polyfill，也不再在 import 时改写全局对象。`ZDialog` 等组件依赖原生 `Promise.withResolvers`；低于上述基线的浏览器不保证可用，需要消费方自行提供 polyfill。
+
+这条基线同时是公开博客访客的运行时要求：部署环境决定不了访客用什么浏览器，因此基线只能公示，不能靠部署兜底。
 
 ## 开发
 
