@@ -7,6 +7,7 @@ import {
   GalleryThumbnailList,
   ImageZoomViewer,
 } from '../components';
+import { buildGalleryDetailItems } from '../lib';
 
 const routeApi = getRouteApi('/_blog/gallery_/$id');
 
@@ -15,46 +16,7 @@ export function GalleryDetailPage() {
   const navigate = useNavigate();
   const [selectedIndex, setSelectedIndex] = useState(0);
 
-  const items = useMemo(() => {
-    const list: Array<{
-      id: string;
-      url: string;
-      thumbnailUrl: string;
-      name?: string;
-      description?: string;
-      isCover?: boolean;
-      original?: unknown;
-    }> = [];
-
-    if (gallery.cover) {
-      list.push({
-        id: 'cover',
-        url: gallery.cover.signedUrl,
-        thumbnailUrl: gallery.cover.signedThumbnailUrl,
-        name: gallery.name,
-        description: gallery.description,
-        isCover: true,
-        original: gallery.cover,
-      });
-    }
-
-    gallery.photos.forEach((photo) => {
-      if (gallery.cover && photo.id === gallery.cover.id) {
-        return;
-      }
-      list.push({
-        id: String(photo.id),
-        url: photo.signedUrl,
-        thumbnailUrl: photo.signedThumbnailUrl,
-        name: photo.name,
-        description: '',
-        isCover: false,
-        original: photo,
-      });
-    });
-
-    return list;
-  }, [gallery]);
+  const items = useMemo(() => buildGalleryDetailItems(gallery), [gallery]);
 
   const currentItem = items[selectedIndex];
 
