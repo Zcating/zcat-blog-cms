@@ -1,3 +1,4 @@
+import { render } from '@testing-library/react';
 import { isRedirect } from '@tanstack/react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,7 +20,7 @@ vi.mock('@blog/server/article', async () => {
 
 // --- import after mocks ---
 
-import { Route, loader } from './post-board';
+import { PostBoardPendingFallback, Route, loader } from './post-board';
 
 const ARTICLE_LIST = {
   data: [
@@ -100,5 +101,21 @@ describe('route loader: /_blog/post-board', () => {
 describe('route search validation: /_blog/post-board', () => {
   it('wires the shared page param schema as validateSearch', () => {
     expect(Route.options.validateSearch).toBe(pageParamSchema);
+  });
+});
+
+describe('route pending component: /_blog/post-board', () => {
+  it('wires the pending fallback as pendingComponent', () => {
+    expect(Route.options.pendingComponent).toBe(PostBoardPendingFallback);
+  });
+});
+
+describe('pending fallback: /_blog/post-board', () => {
+  it('renders six skeleton placeholders', () => {
+    const { container } = render(<PostBoardPendingFallback />);
+
+    expect(container.querySelectorAll('[data-slot="skeleton"]')).toHaveLength(
+      6,
+    );
   });
 });
