@@ -1,16 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { optionsInterface } from '@thumbmarkjs/thumbmarkjs';
 
-const { loadWasm, md5, loadFingerprint } = vi.hoisted(() => ({
+const { loadWasm, md5, thumbmarkGet, thumbmarkOptions } = vi.hoisted(() => ({
   loadWasm: vi.fn(async () => undefined),
   md5: vi.fn((_value: string) => 'signed-digest'),
-  loadFingerprint: vi.fn(async () => ({
-    get: async () => ({ visitorId: 'device-abc' }),
-  })),
+  thumbmarkGet: vi.fn(async () => ({ thumbmark: 'device-abc' })),
+  thumbmarkOptions: [] as optionsInterface[],
 }));
 
-vi.mock('@fingerprintjs/fingerprintjs', () => ({
-  default: {
-    load: loadFingerprint,
+vi.mock('@thumbmarkjs/thumbmarkjs', () => ({
+  Thumbmark: class {
+    constructor(options: optionsInterface) {
+      thumbmarkOptions.push(options);
+    }
+
+    get() {
+      return thumbmarkGet();
+    }
   },
 }));
 
@@ -20,6 +26,28 @@ vi.mock('@originjs/crypto-js-wasm', () => ({
 
 import { StatisticsApi } from './statistics-api';
 
+const BACKEND_CHECKSUMMED_FIELDS = [
+  'browser',
+  'device',
+  'deviceId',
+  'os',
+  'pagePath',
+  'pageTitle',
+  'referrer',
+];
+
+const BACKEND_OS_VALUES = [
+  'Android',
+  'Linux',
+  'Windows',
+  'iOS',
+  'iPadOS',
+  'macOS',
+];
+
+const CHROME_ON_WINDOWS =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
+
 interface CapturedRequest {
   url: string;
   init: RequestInit;
@@ -27,6 +55,7 @@ interface CapturedRequest {
 
 let captured: CapturedRequest[] = [];
 let originalFetch: typeof globalThis.fetch;
+let userAgentSpy: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
   captured = [];
@@ -39,9 +68,13 @@ beforeEach(() => {
       json: async () => ({ code: '0000', message: 'success', data: null }),
     } as Response;
   }) as typeof globalThis.fetch;
+  userAgentSpy = vi
+    .spyOn(window.navigator, 'userAgent', 'get')
+    .mockReturnValue(CHROME_ON_WINDOWS);
 });
 
 afterEach(() => {
+  userAgentSpy.mockRestore();
   globalThis.fetch = originalFetch;
   vi.unstubAllEnvs();
   vi.clearAllMocks();
@@ -79,6 +112,17 @@ describe('uploadVisitRecord', () => {
     expect(signedKeys.slice().sort()).toEqual(Object.keys(body).sort());
   });
 
+  it('sends exactly the fields the backend checksums, so the digest still matches', async () => {
+    await StatisticsApi.uploadVisitRecord('/post-board', '文章列表');
+
+    const body = JSON.parse(String(captured[0].init.body)) as Record<
+      string,
+      string
+    >;
+
+    expect(Object.keys(body).sort()).toEqual(BACKEND_CHECKSUMMED_FIELDS);
+  });
+
   it('signs fields in a stable order, since the backend hashes them the same way', async () => {
     await StatisticsApi.uploadVisitRecord('/post-board', '文章列表');
 
@@ -102,6 +146,26 @@ describe('uploadVisitRecord', () => {
     expect(body.device).toBeTruthy();
   });
 
+  it('reports an operating system the backend keeps, so the record is not dropped', async () => {
+    await StatisticsApi.uploadVisitRecord('/post-board', '文章列表');
+
+    const body = JSON.parse(String(captured[0].init.body));
+
+    expect(body.os).toBeTruthy();
+    expect(BACKEND_OS_VALUES).toContain(body.os);
+  });
+
+  it('skips the upload when the fingerprint library returns an empty device id', async () => {
+    thumbmarkGet.mockResolvedValueOnce({ thumbmark: '' });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+    await StatisticsApi.uploadVisitRecord('/post-board', '文章列表');
+
+    expect(captured).toHaveLength(0);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it('swallows a rejected post so page rendering is never blocked', async () => {
     globalThis.fetch = (async () => {
       throw new Error('network down');
@@ -116,31 +180,17 @@ describe('uploadVisitRecord', () => {
 });
 
 describe('generateDeviceId', () => {
-  beforeEach(() => {
-    loadFingerprint.mockClear();
+  it('disables outbound logging and the collect beacon, and excludes UA-dependent components', () => {
+    expect(thumbmarkOptions).toEqual([
+      {
+        logging: false,
+        collect_beacon: false,
+        exclude: ['speech', 'system.useragent', 'system.browser'],
+      },
+    ]);
   });
 
-  it('loads the fingerprint agent only once across calls', async () => {
-    vi.resetModules();
-    const { StatisticsApi } = await import('./statistics-api');
-
-    await StatisticsApi.generateDeviceId();
-    await StatisticsApi.generateDeviceId();
-
-    expect(loadFingerprint).toHaveBeenCalledTimes(1);
-    expect(loadFingerprint).toHaveBeenCalledWith();
-  });
-
-  it('retries the load after a failure, so the device id is not lost forever', async () => {
-    vi.resetModules();
-    loadFingerprint.mockRejectedValueOnce(new Error('fingerprint load failed'));
-    const { StatisticsApi } = await import('./statistics-api');
-
-    await expect(StatisticsApi.generateDeviceId()).rejects.toThrow(
-      'fingerprint load failed',
-    );
-
+  it('returns the thumbmark hash as the device id', async () => {
     await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
-    expect(loadFingerprint).toHaveBeenCalledTimes(2);
   });
 });

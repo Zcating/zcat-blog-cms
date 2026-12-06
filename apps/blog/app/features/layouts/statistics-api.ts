@@ -1,15 +1,17 @@
-import FingerprintJS from '@fingerprintjs/fingerprintjs';
 import CryptoJSW from '@originjs/crypto-js-wasm';
+import { Thumbmark } from '@thumbmarkjs/thumbmarkjs';
 import { parseBrowserInfo } from './browser-info';
 import type { BrowserInfo } from './browser-info';
 
 const VISIT_RECORD_ENDPOINT = '/api/blog/visitor';
 
+const thumbmark = new Thumbmark({
+  logging: false,
+  collect_beacon: false,
+  exclude: ['speech', 'system.useragent', 'system.browser'],
+});
+
 let md5Loaded = false;
-
-type FingerprintAgent = Awaited<ReturnType<typeof FingerprintJS.load>>;
-
-let fingerprintAgentPromise: Promise<FingerprintAgent> | null = null;
 
 export namespace StatisticsApi {
   export interface BlogVisitorDto {
@@ -72,16 +74,15 @@ export namespace StatisticsApi {
   }
 
   export async function generateDeviceId(): Promise<string> {
-    if (!fingerprintAgentPromise) {
-      fingerprintAgentPromise = FingerprintJS.load().catch((error: unknown) => {
-        fingerprintAgentPromise = null;
-        throw error;
-      });
+    const result = await thumbmark.get();
+    if (!result.thumbmark) {
+      const reason =
+        result.error
+          ?.map((error) => `${error.type}: ${error.message}`)
+          .join('; ') || 'no error reported';
+      throw new Error(`Thumbmark returned an empty device id (${reason})`);
     }
-
-    const agent = await fingerprintAgentPromise;
-    const result = await agent.get();
-    return result.visitorId;
+    return result.thumbmark;
   }
 
   export function getBrowserInfo(): BrowserInfo {

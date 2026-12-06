@@ -5,9 +5,9 @@ import { StatisticsApi } from '@blog/features/layouts/statistics-api';
 import { resolveBackendApiUrl } from './env';
 import { forwardVisitRequest } from './visitor';
 
-vi.mock('@fingerprintjs/fingerprintjs', () => ({
-  default: {
-    load: async () => ({ get: async () => ({ visitorId: 'fp-1' }) }),
+vi.mock('@thumbmarkjs/thumbmarkjs', () => ({
+  Thumbmark: class {
+    get = async () => ({ thumbmark: 'tm-1' });
   },
 }));
 
