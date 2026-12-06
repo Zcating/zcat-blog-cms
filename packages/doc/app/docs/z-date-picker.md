@@ -40,3 +40,5 @@ export function DemoComponent() {
 | defaultValue  | dayjs.Dayjs                 | -          | 默认选中的日期（非受控） |
 | onValueChange | (date: dayjs.Dayjs) => void | -          | 日期改变时的回调         |
 | placeholder   | string                      | '选择日期' | 输入框占位符             |
+
+`onBlur`、`ref`、`id`、`name` 与 `aria-*` 都落在触发按钮上。

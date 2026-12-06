@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { waitForHydration } from './hydration';
 
 test.beforeEach(async ({ request }) => {
   await request.post(`${MOCK_BACKEND_API_URL}/test/reset`);
@@ -21,6 +22,7 @@ test('login through server function redirects to dashboard after successful subm
   page,
 }) => {
   await page.goto('/login');
+  await waitForHydration(page);
   await page.getByLabel('用户名').fill('admin');
   await page.getByLabel('密码').fill('123456');
   await page.getByRole('button', { name: '登录' }).click();
@@ -33,6 +35,7 @@ test('authenticated user gets Unauthorized should redirect to login', async ({
 }) => {
   // 先登录
   await page.goto('/login');
+  await waitForHydration(page);
   await page.getByLabel('用户名').fill('admin');
   await page.getByLabel('密码').fill('123456');
   await page.getByRole('button', { name: '登录' }).click();
@@ -76,6 +79,7 @@ test('a second session in the same tab never renders the previous session cached
 }) => {
   // --- 账号 A ---
   await page.goto('/login');
+  await waitForHydration(page);
   await page.getByLabel('用户名').fill('user-a');
   await page.getByLabel('密码').fill('secret-a');
   await page.getByRole('button', { name: '登录' }).click();
@@ -101,6 +105,7 @@ test('a second session in the same tab never renders the previous session cached
   // SPA 跳转，不刷新页面：QueryClient 保持不变。
   await page.getByRole('link', { name: '仪表盘' }).click();
   await expect(page).toHaveURL(/\/login(\?|$)/);
+  await waitForHydration(page);
 
   // --- 账号 B：让 mock 后端重新接受会话，然后在同一标签页登录 ---
   await request.post(
@@ -136,6 +141,7 @@ test('authenticated SSR HTML carries the dehydrated users/current query', async 
 }) => {
   // Drive the login through the form so the cookie is set.
   await page.goto('/login');
+  await waitForHydration(page);
   await page.getByLabel('用户名').fill('admin');
   await page.getByLabel('密码').fill('123456');
   await page.getByRole('button', { name: '登录' }).click();

@@ -103,6 +103,22 @@
       "rules": {
         "@typescript-eslint/no-explicit-any": "error"
       }
+    },
+    {
+      "files": ["apps/blog/app/routes/__root.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@blog/features/layouts/statistics-api",
+                "message": "Import reportVisit from @blog/features/layouts/report-visit so visitor reporting stays out of the first-load bundle."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

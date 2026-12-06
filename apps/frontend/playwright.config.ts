@@ -37,7 +37,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: 'npx tsx ./tests/e2e/mock-backend.ts',
+      command: 'pnpm exec tsx ./tests/e2e/mock-backend.ts',
       url: `${MOCK_BACKEND_API_URL}/health`,
       env: { E2E_MOCK_BACKEND_PORT: String(MOCK_BACKEND_PORT) },
       reuseExistingServer: false,

@@ -12,31 +12,22 @@
  *
  * Nothing is mocked: the real `?raw` markdown imports, the real loader and the
  * real `@zcat/ui` components are what run.
+ *
+ * The route is resolved before React mounts (see `../test-router`), so the
+ * assertions below are plain synchronous queries: the document is already in
+ * the DOM when the test body runs, and nothing here depends on how long the
+ * router or the renderer took.
  */
 
-import { render, screen } from '@testing-library/react';
-import {
-  RouterProvider,
-  createMemoryHistory,
-  createRouter,
-} from '@tanstack/react-router';
+import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { routeTree } from '../routeTree.gen';
+import { renderRoute } from '../test-router';
 
 import { loader } from './_layout.$component';
 
 async function loadDoc(component: string) {
   return loader({ params: { component } });
-}
-
-function renderDocRoute(pathname: string) {
-  const router = createRouter({
-    routeTree,
-    history: createMemoryHistory({ initialEntries: [pathname] }),
-  });
-  render(<RouterProvider router={router} />);
-  return router;
 }
 
 describe('loader for /:component', () => {
@@ -65,28 +56,28 @@ describe('loader for /:component', () => {
 
 describe('DocsPage render', () => {
   it('renders the loaded markdown of a configured component', async () => {
-    renderDocRoute('/button');
+    await renderRoute('/button');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Button 按钮' }),
+      screen.getByRole('heading', { level: 1, name: 'Button 按钮' }),
     ).toBeInTheDocument();
     expect(screen.getByText('常用的操作按钮。')).toBeInTheDocument();
   });
 
   it('renders a demo block for a typescript-demo code fence', async () => {
-    renderDocRoute('/view');
+    await renderRoute('/view');
 
     expect(
-      await screen.findByRole('heading', { name: 'Basic Usage' }),
+      screen.getByRole('heading', { name: 'Basic Usage' }),
     ).toBeInTheDocument();
     expect(screen.getByTitle('代码预览（仅展示）')).toBeInTheDocument();
   });
 
   it('renders the 404 document for an unknown component instead of crashing or rendering blank', async () => {
-    renderDocRoute('/not-a-real-component');
+    await renderRoute('/not-a-real-component');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '404 Not Found' }),
+      screen.getByRole('heading', { level: 1, name: '404 Not Found' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
@@ -100,10 +91,10 @@ describe('DocsPage render', () => {
 
 describe('end-to-end document resolution', () => {
   it('runs the real loader for the URL and feeds its markdown to the page', async () => {
-    const router = renderDocRoute('/z-avatar');
+    const router = await renderRoute('/z-avatar');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Avatar 头像' }),
+      screen.getByRole('heading', { level: 1, name: 'Avatar 头像' }),
     ).toBeInTheDocument();
     expect(
       screen.getByText('用来代表用户或事物的图标、图片或字符。'),
@@ -118,10 +109,10 @@ describe('end-to-end document resolution', () => {
   });
 
   it('hands the 404 document to the page for an unknown URL instead of an error', async () => {
-    const router = renderDocRoute('/still-not-a-real-component');
+    const router = await renderRoute('/still-not-a-real-component');
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: '404 Not Found' }),
+      screen.getByRole('heading', { level: 1, name: '404 Not Found' }),
     ).toBeInTheDocument();
     const deepest = router.state.matches.at(-1);
     expect(deepest?.status).toBe('success');

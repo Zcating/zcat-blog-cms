@@ -1,6 +1,6 @@
 {
   "name": "zcat-blog-cms",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "",
   "keywords": [],
   "license": "ISC",
@@ -32,7 +32,8 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test:lint-rules": "node scripts/test-oxlint-server-fn-rule.mjs",
-    "test": "pnpm -r run test"
+    "test": "pnpm -r run test",
+    "test:e2e": "node scripts/kill-port.mjs 1024 19080 --from-file apps/frontend/tests/e2e/.ports.json && pnpm -r --workspace-concurrency=1 --filter=ui --filter=frontend --filter=blog run test:e2e"
   },
   "dependencies": {
     "dotenv": "^16.5.0",
