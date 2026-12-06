@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded
 ---
 
 # 指纹库升到 FingerprintJS v5（MIT），以 deviceId 连续性为硬前提
@@ -38,12 +38,21 @@ status: accepted
 
 ## 后果
 
+下面第 1 至第 5 条属于 A 路径（升到 v5），随本 ADR 被取代而作废；第 7 条（不得用 v5 的组件自行重算 v4 的摘要）与第 8 条（与 #12、#14 的顺序）仍然有效。
+
 - `apps/blog/package.json` 的 `@fingerprintjs/fingerprintjs` 由 `^4.6.2` 升到 `^5.3.0`，锁文件必须解析到 5.x；`pnpm-lock.yaml` 里残留的 `4.6.2` 条目消失是验收的一部分。
 - `statistics-api.ts` 的 import 路径不变，`generateDeviceId()` 的签名与返回值不变；唯一必要的源码改动是在 `load()` 处显式传 `{ monitoring: false }`。
-- **monitoring 必须显式关闭。** v4 与 v5 都默认开启 installation statistics 请求；v5 的迁移文档写明它在 `load()` 时有 0.1% 概率、每浏览器实例每周至多一次向 `m1.openfpcdn.io` 发请求。访客上报不应附带未声明的第三方请求。这不是 v5 引入的回归，而是借这次改动关掉既有行为。
+- **monitoring 必须显式关闭。** v4 与 v5 都默认开启 installation statistics 请求（`m1.openfpcdn.io`）；上游文档未公开具体频率，此处按保守假设记录。访客上报不应附带未声明的第三方请求。这不是 v5 引入的回归，而是借这次改动关掉既有行为。
 - v5 的构建目标是 ES2018（v4 是 ES5）。博客由 Vite 构建、面向现代浏览器，无需额外转译；若未来要支持 ES5，必须自行转译该包。
 - 体积不构成理由：v5 min 37.1 KB 略小于 v4 的 39.2 KB，零依赖不变。真正的体积问题在 #14（把 fingerprint 与 crypto-wasm 移出首屏入口），不在版本。
 - **连续性不成立时的替代分支（B）：** 放弃 v5，改用 MIT 供应商方案，首选 `@thumbmarkjs/thumbmarkjs`（MIT，1.13.0，2026-11-21 仍在发布；备选 `clientjs`，Apache-2.0，但最后一个版本发布于 2021-10，已停滞）。该分支必须同时承认并记录：`deviceId` 在此切换点断代，唯一访客统计出现一次性虚增，旧 `deviceId` 不迁移，也不做数据库回填。走这条分支要另开规格，不在 v5 的规格里静默混入。
 - **不得用 v5 的组件自行重算 v4 的摘要。** v5 暴露了 `hashComponents`、`sources` 与 `loadSources`，拼出 v4 的 canonical string 在技术上可行；但那是把一份指纹算法复制进本仓库并让它与两个上游版本同时耦合，不是“升级到 v5”。连续性只接受“同一浏览器上 v4 与 v5 原生 `visitorId` 相等”这一种证据。
 - **与 #12、#14 的顺序。** #12 改同文件的 UA 解析，与本决策正交；#14 改的是 `statistics-api` 的加载边界，把 fingerprint 移出首屏。三者不应并行开 PR。#12 → #14 → 本规格是推荐顺序；#14 先合，或与本规格在同一次改动里处理。若两者分开，本规格只改版本与 `load` 选项，不重排 import 边界；也不把 fingerprint 留在入口当作可接受状态。
 - 实现规格见 #19。许可证、锁文件与 spike 证据是合并闸门：`npm view @fingerprintjs/fingerprintjs@5.3.0 license` 必须为 MIT，锁文件不得再有 4.6.2，spike 表格必须覆盖规格列出的浏览器且全部相等。
+
+## 变更记录
+
+- **2026-12-03：连续性判负，A 路径作废。** #19 的 v4→v5 `visitorId` 连续性 spike 在 chromium / firefox / webkit 三个可测引擎上全部给出 v4 ≠ v5，合并闸门失败；根因是 v5 的哈希输入新增 `userAgentData`。证据见 [#19 的 spike 结论](https://github.com/Zcating/zcat-blog-cms/issues/19#issuecomment-7381609295)。因此本 ADR 的 A 路径（升到 v5）作废，状态由 `accepted` 改为 `superseded`。
+- **实际落地走的是 B 分支。** 本 ADR「后果」段写明的 B 分支（换 MIT 供应商）才是最终执行的那一条，决策记录见 `docs/adr/0017-thumbmarkjs-fingerprint-vendor-switch.md`。
+- **代价口径的修订。** 本 ADR 原文给 B 分支记的代价只有「一次性虚增」。实际情况是 B 分支还必须额外排除 UA 与浏览器版本，否则一次性断代会变成每次浏览器自动更新都发生的周期性断代，超出本 ADR 当时接受的范围。这条附加约束与实测证据记在 ADR-0017。
+- 本 ADR 的决策段与理由段保留为当时的判断，不改写历史。
