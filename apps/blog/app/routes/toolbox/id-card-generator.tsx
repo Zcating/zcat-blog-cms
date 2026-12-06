@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { IdCardGeneratorPage } from '@blog/features';
+import { IdCardGeneratorPage } from '@blog/features/toolbox/pages/id-card-generator';
 
 export const Route = createFileRoute('/toolbox/id-card-generator')({
   head: () => ({

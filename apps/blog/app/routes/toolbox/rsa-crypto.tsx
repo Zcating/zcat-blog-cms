@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { RsaCryptoPage } from '@blog/features';
+import { RsaCryptoPage } from '@blog/features/toolbox/pages/rsa-crypto';
 
 export const Route = createFileRoute('/toolbox/rsa-crypto')({
   head: () => ({

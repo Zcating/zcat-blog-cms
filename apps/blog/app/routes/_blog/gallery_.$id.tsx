@@ -1,7 +1,7 @@
 import { ZButton, ZView } from '@zcat/ui';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
-import { GalleryDetailPage } from '@blog/features';
+import { GalleryDetailPage } from '@blog/features/gallery';
 import { getGalleryDetail } from '@blog/server/gallery';
 import {
   GetGalleryDetailInputSchema,
