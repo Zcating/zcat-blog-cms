@@ -1,7 +1,7 @@
 import { ZButton, ZView } from '@zcat/ui';
 import { createFileRoute, notFound } from '@tanstack/react-router';
 
-import { PostBoardDetailPage } from '@blog/features';
+import { PostBoardDetailPage } from '@blog/features/posts';
 import { getArticleDetail } from '@blog/server/article';
 import {
   GetArticleDetailInputSchema,

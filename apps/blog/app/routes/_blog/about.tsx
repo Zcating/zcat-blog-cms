@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { AboutPage } from '@blog/features';
+import { AboutPage } from '@blog/features/about';
 import { getUserInfo } from '@blog/server/user';
 
 export const Route = createFileRoute('/_blog/about')({

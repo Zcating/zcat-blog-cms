@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { ToolboxHomePage } from '@blog/features';
+import { ToolboxHomePage } from '@blog/features/toolbox/pages/toolbox-home';
 
 export const Route = createFileRoute('/toolbox/')({
   head: () => ({

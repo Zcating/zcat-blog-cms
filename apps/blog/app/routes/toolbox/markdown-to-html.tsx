@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { MarkdownToHtmlPage } from '@blog/features';
+import { MarkdownToHtmlPage } from '@blog/features/toolbox/pages/markdown-to-html';
 
 export const Route = createFileRoute('/toolbox/markdown-to-html')({
   head: () => ({
