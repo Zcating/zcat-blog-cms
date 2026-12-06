@@ -128,7 +128,7 @@ describe('generateDeviceId', () => {
     await StatisticsApi.generateDeviceId();
 
     expect(loadFingerprint).toHaveBeenCalledTimes(1);
-    expect(loadFingerprint).toHaveBeenCalledWith({ monitoring: false });
+    expect(loadFingerprint).toHaveBeenCalledWith();
   });
 
   it('retries the load after a failure, so the device id is not lost forever', async () => {

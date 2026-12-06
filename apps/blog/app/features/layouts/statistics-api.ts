@@ -73,9 +73,7 @@ export namespace StatisticsApi {
 
   export async function generateDeviceId(): Promise<string> {
     if (!fingerprintAgentPromise) {
-      fingerprintAgentPromise = FingerprintJS.load({
-        monitoring: false,
-      }).catch((error: unknown) => {
+      fingerprintAgentPromise = FingerprintJS.load().catch((error: unknown) => {
         fingerprintAgentPromise = null;
         throw error;
       });
