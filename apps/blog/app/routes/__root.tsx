@@ -8,7 +8,7 @@ import {
   useNavigate,
 } from '@tanstack/react-router';
 
-import { StatisticsApi } from '@blog/features/layouts/statistics-api';
+import { reportVisit } from '@blog/features/layouts/report-visit';
 
 import type { ErrorComponentProps } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
@@ -46,7 +46,7 @@ export const Route = createRootRoute({
 
 function RootComponent() {
   useMount(() => {
-    StatisticsApi.uploadVisitRecord(window.location.href, document.title);
+    reportVisit(window.location.href, document.title);
   });
 
   return (

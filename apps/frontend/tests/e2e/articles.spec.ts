@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { MOCK_BACKEND_API_URL } from './e2e-ports';
+import { login } from './helpers';
+import { waitForHydration } from './hydration';
 
 /**
  * Article lane end-to-end coverage.
@@ -27,14 +29,11 @@ test.describe('Articles', () => {
 
   test('list, view, and delete articles', async ({ page }) => {
     // Login
-    await page.goto('/login');
-    await page.getByLabel('用户名').fill('admin');
-    await page.getByLabel('密码').fill('123456');
-    await page.getByRole('button', { name: '登录' }).click();
-    await expect(page).toHaveURL(/\/dashboard$/);
+    await login(page);
 
     // Navigate to the articles list page
     await page.goto('/articles');
+    await waitForHydration(page);
     const content = page.locator('#cms-layout-content');
     await expect(content.getByText('文章列表')).toBeVisible();
 

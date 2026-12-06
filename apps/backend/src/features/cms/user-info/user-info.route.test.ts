@@ -29,7 +29,9 @@ describe('userInfoRoutes', () => {
 
   describe('GET /user-info', () => {
     it('returns user info', async () => {
-      mockUserInfoService.get.mockReturnValue(Effect.succeed({ name: 'Admin' }));
+      mockUserInfoService.get.mockReturnValue(
+        Effect.succeed({ name: 'Admin' }),
+      );
       const app = createApp();
 
       const res = await app.request('/user-info');
@@ -50,7 +52,9 @@ describe('userInfoRoutes', () => {
     });
 
     it('passes userId from auth context to service', async () => {
-      mockUserInfoService.get.mockReturnValue(Effect.succeed({ name: 'Admin' }));
+      mockUserInfoService.get.mockReturnValue(
+        Effect.succeed({ name: 'Admin' }),
+      );
       const app = new Hono();
       app.use('*', (c, next) => {
         c.set('user', { userId: 5, username: 'test' });
@@ -68,7 +72,9 @@ describe('userInfoRoutes', () => {
 
   describe('POST /user-info/update', () => {
     it('updates user info', async () => {
-      mockUserInfoService.update.mockReturnValue(Effect.succeed({ name: 'Updated' }));
+      mockUserInfoService.update.mockReturnValue(
+        Effect.succeed({ name: 'Updated' }),
+      );
       const app = createApp();
 
       const res = await app.request('/user-info/update', {
@@ -110,7 +116,9 @@ describe('userInfoRoutes', () => {
     });
 
     it('returns error on service failure', async () => {
-      mockUserInfoService.update.mockReturnValue(Effect.fail(new Error('fail')));
+      mockUserInfoService.update.mockReturnValue(
+        Effect.fail(new Error('fail')),
+      );
       const app = createApp();
 
       const res = await app.request('/user-info/update', {
