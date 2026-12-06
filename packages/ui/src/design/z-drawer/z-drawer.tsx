@@ -1,7 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import { isFunction } from '@zcat/ui/utils';
+import { isFunction } from '../../utils/index';
 
 import {
   ContainerRef,

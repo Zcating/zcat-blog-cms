@@ -2,13 +2,13 @@ import dayjs from 'dayjs';
 import { ChevronDownIcon } from 'lucide-react';
 import React from 'react';
 
-import { Button } from '@zcat/ui/shadcn/ui/button';
-import { Calendar } from '@zcat/ui/shadcn/ui/calendar';
+import { Button } from '../../shadcn/ui/button';
+import { Calendar } from '../../shadcn/ui/calendar';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@zcat/ui/shadcn/ui/popover';
+} from '../../shadcn/ui/popover';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 

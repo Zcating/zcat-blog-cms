@@ -7,7 +7,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@zcat/ui/shadcn/ui/form';
+} from '../../shadcn/ui/form';
 
 import { ZFormContext } from './z-form-context';
 

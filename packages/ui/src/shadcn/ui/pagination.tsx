@@ -5,8 +5,8 @@ import {
 } from 'lucide-react';
 import * as React from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
-import { buttonVariants, type Button } from '@zcat/ui/shadcn/ui/button';
+import { cn } from '../lib/utils';
+import { buttonVariants, type Button } from './button';
 
 function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
   return (

@@ -9,9 +9,9 @@ const dialogControl = vi.hoisted(() => ({
   onOpenChange: null as null | ((open: boolean) => void),
 }));
 
-vi.mock('@zcat/ui/shadcn/ui/dialog', async (importOriginal) => {
+vi.mock('../../shadcn/ui/dialog', async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import('@zcat/ui/shadcn/ui/dialog')>();
+    await importOriginal<typeof import('../../shadcn/ui/dialog')>();
   const Dialog = ({
     open,
     onOpenChange,

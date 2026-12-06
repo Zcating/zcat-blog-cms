@@ -1,12 +1,12 @@
 import { Loader2 } from 'lucide-react';
 import React from 'react';
 
-import { Button } from '@zcat/ui/shadcn/ui/button';
+import { Button } from '../../shadcn/ui/button';
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from '@zcat/ui/shadcn/ui/tooltip';
+} from '../../shadcn/ui/tooltip';
 
 export interface ZButtonProps extends Omit<
   React.ComponentProps<typeof Button>,

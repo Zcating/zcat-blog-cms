@@ -4,7 +4,7 @@ import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 import {
   Table,
   TableBody,
@@ -12,8 +12,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@zcat/ui/shadcn/ui/table';
-import { isFunction, safeArray } from '@zcat/ui/utils';
+} from '../../shadcn/ui/table';
+import { isFunction, safeArray } from '../../utils/index';
 
 import { ZView } from '../z-view';
 

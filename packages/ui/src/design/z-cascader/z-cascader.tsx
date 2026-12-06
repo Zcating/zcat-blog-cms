@@ -1,15 +1,15 @@
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import React from 'react';
 
-import { useMemoizedFn } from '@zcat/ui/hooks';
-import { useWatch } from '@zcat/ui/hooks/use-watch';
-import { cn, Separator } from '@zcat/ui/shadcn';
-import { Button } from '@zcat/ui/shadcn/ui/button';
+import { useMemoizedFn } from '../../hooks/index';
+import { useWatch } from '../../hooks/use-watch';
+import { cn, Separator } from '../../shadcn/index';
+import { Button } from '../../shadcn/ui/button';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from '@zcat/ui/shadcn/ui/popover';
+} from '../../shadcn/ui/popover';
 
 import { CascaderOption } from '../types';
 import { useValueChannel } from '../z-form/use-value-channel';

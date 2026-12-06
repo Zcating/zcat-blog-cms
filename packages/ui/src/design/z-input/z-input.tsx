@@ -1,4 +1,4 @@
-import { Input } from '@zcat/ui/shadcn/ui/input';
+import { Input } from '../../shadcn/ui/input';
 
 import { useValueChannel } from '../z-form/use-value-channel';
 

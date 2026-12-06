@@ -5,8 +5,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   resolve: {
     alias: {
-      '@zcat/ui/shadcn': path.resolve(__dirname, './src/shadcn'),
-      '@zcat/ui': path.resolve(__dirname, './src'),
       react: path.resolve(__dirname, './node_modules/react'),
       'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
       'react/jsx-runtime': path.resolve(
@@ -24,7 +22,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
-    include: ['src/**/*.{test,spec}.tsx', 'src/**/*.{test,spec}.ts'],
+    include: [
+      'src/**/*.{test,spec}.tsx',
+      'src/**/*.{test,spec}.ts',
+      'scripts/**/*.{test,spec}.ts',
+    ],
     server: {
       deps: {
         inline: [/^@radix-ui\//],

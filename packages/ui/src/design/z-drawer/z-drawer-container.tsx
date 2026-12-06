@@ -7,8 +7,8 @@ import {
   DrawerFooter,
   DrawerTitle,
   DrawerDescription,
-} from '@zcat/ui/shadcn/ui/drawer';
-import { isFunction } from '@zcat/ui/utils';
+} from '../../shadcn/ui/drawer';
+import { isFunction } from '../../utils/index';
 
 import { ZView } from '../z-view';
 

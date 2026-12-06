@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-import { useMemoizedFn, useMount } from '@zcat/ui/hooks';
+import { useMemoizedFn, useMount } from '../../hooks/index';
 
 export interface UseChatAutoScrollOptions {
   bottomTolerance?: number;

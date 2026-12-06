@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn/lib/utils';
-import { Form } from '@zcat/ui/shadcn/ui/form';
+import { cn } from '../../shadcn/lib/utils';
+import { Form } from '../../shadcn/ui/form';
 
 import { ZFormContext } from './z-form-context';
 

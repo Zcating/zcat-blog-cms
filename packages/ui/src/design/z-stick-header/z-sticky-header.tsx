@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 
 interface ZStickyHeaderProps {
   className?: string;

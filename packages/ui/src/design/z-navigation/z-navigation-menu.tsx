@@ -3,7 +3,7 @@ import {
   NavigationMenuItem,
   NavigationMenuLink,
   NavigationMenuList,
-} from '@zcat/ui/shadcn/ui/navigation-menu';
+} from '../../shadcn/ui/navigation-menu';
 
 export interface LinkOption {
   to: string;

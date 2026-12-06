@@ -1,8 +1,8 @@
 import { ChevronsDown, MessageSquare } from 'lucide-react';
 import React from 'react';
 
-import { useMemoizedFn } from '@zcat/ui/hooks';
-import { safeReactNode } from '@zcat/ui/utils';
+import { useMemoizedFn } from '../../hooks/index';
+import { safeReactNode } from '../../utils/index';
 
 import { ShrinkDownAnimation } from '../../animation';
 import { cn } from '../../shadcn/lib/utils';

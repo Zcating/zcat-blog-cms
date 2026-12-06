@@ -11,9 +11,9 @@ const forwarded = vi.hoisted(() => ({
   props: [] as Record<string, unknown>[],
 }));
 
-vi.mock('@zcat/ui/shadcn', async () => {
+vi.mock('../../shadcn/index', async () => {
   const actual =
-    await vi.importActual<Record<string, unknown>>('@zcat/ui/shadcn');
+    await vi.importActual<Record<string, unknown>>('../../shadcn/index');
   const React = await import('react');
   const Textarea = React.forwardRef<
     HTMLTextAreaElement,

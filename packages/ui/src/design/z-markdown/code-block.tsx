@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/static-components */
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 
 import { ZMermaidCode } from './z-mermaid';
 import { ZSyntaxHighlighterCode } from './z-syntax-highlighter';

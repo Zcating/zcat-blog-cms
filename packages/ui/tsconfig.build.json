@@ -1,7 +1,7 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": {
-    "lib": ["DOM", "DOM.Iterable", "ES2022"],
+    "lib": ["DOM", "DOM.Iterable", "ES2024"],
     "types": ["node"],
     "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo",
     "moduleResolution": "bundler",
@@ -11,13 +11,7 @@
     "outDir": "dist",
     "declaration": true,
     "declarationMap": true,
-    "sourceMap": true,
-    "paths": {
-      "@zcat/ui": ["./src/index.ts"],
-      "@zcat/ui/*": ["./src/*"],
-      "@zcat/ui/shadcn": ["./src/shadcn/index.ts"],
-      "@zcat/ui/shadcn/*": ["./src/shadcn/*"]
-    }
+    "sourceMap": true
   },
   "include": ["src/**/*"],
   "exclude": [

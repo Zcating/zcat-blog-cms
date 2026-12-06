@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 
-import { FoldAnimation } from '@zcat/ui/animation/fold.animation';
-import { cn } from '@zcat/ui/shadcn/lib/utils';
+import { FoldAnimation } from '../../animation/fold.animation';
+import { cn } from '../../shadcn/lib/utils';
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
-} from '@zcat/ui/shadcn/ui/collapsible';
+} from '../../shadcn/ui/collapsible';
 
 export interface ZCollapsibleProps {
   /**

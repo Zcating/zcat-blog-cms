@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { usePropsValue } from '@zcat/ui/hooks';
+import { usePropsValue } from '../../hooks/index';
 
 export interface ValueChannelControlProps<E extends HTMLElement> {
   onBlur?: React.FocusEventHandler<E>;

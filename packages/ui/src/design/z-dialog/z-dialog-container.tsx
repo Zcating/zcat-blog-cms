@@ -1,14 +1,14 @@
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogFooter,
   DialogTitle,
-} from '@zcat/ui/shadcn/ui/dialog';
-import { isFunction } from '@zcat/ui/utils';
+} from '../../shadcn/ui/dialog';
+import { isFunction } from '../../utils/index';
 
 import { ZView } from '../z-view';
 

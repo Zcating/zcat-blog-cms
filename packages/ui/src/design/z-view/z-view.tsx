@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { cn } from '@zcat/ui/shadcn';
+import { cn } from '../../shadcn/index';
 
 export type ZViewProps = React.ComponentProps<'div'> & {
   backgroundColor?: string;
