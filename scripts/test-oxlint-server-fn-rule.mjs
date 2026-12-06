@@ -16,24 +16,41 @@ function combinedOutput(result) {
   return `${result.stdout ?? ''}\n${result.stderr ?? ''}`;
 }
 
-const positive = runOxlint(['-c', config, `${fixtures}/top-level.ts`]);
-if (positive.status !== 0) {
-  console.error('Expected top-level fixture to pass, but oxlint failed.');
-  console.error(combinedOutput(positive));
-  process.exit(1);
+const positiveFixtures = [
+  'top-level.ts',
+  'alias/top-level.ts',
+  'namespace/top-level.ts',
+  'foreign/other-libs.ts',
+];
+
+const negativeFixtures = [
+  'nested.ts',
+  'alias/nested.ts',
+  'namespace/nested.ts',
+];
+
+for (const fixture of positiveFixtures) {
+  const result = runOxlint(['-c', config, `${fixtures}/${fixture}`]);
+  if (result.status !== 0) {
+    console.error(`Expected ${fixture} to pass, but oxlint failed.`);
+    console.error(combinedOutput(result));
+    process.exit(1);
+  }
 }
 
-const negative = runOxlint(['-c', config, fixtures]);
-const negativeOutput = combinedOutput(negative);
-if (negative.status === 0) {
-  console.error('Expected nested fixtures to fail, but oxlint exited 0.');
-  console.error(negativeOutput);
-  process.exit(1);
-}
-if (!negativeOutput.includes(ruleName)) {
-  console.error(`Expected failure output to mention ${ruleName}.`);
-  console.error(negativeOutput);
-  process.exit(1);
+for (const fixture of negativeFixtures) {
+  const result = runOxlint(['-c', config, `${fixtures}/${fixture}`]);
+  const output = combinedOutput(result);
+  if (result.status === 0) {
+    console.error(`Expected ${fixture} to fail, but oxlint exited 0.`);
+    console.error(output);
+    process.exit(1);
+  }
+  if (!output.includes(ruleName)) {
+    console.error(`Expected ${fixture} failure output to mention ${ruleName}.`);
+    console.error(output);
+    process.exit(1);
+  }
 }
 
 console.log('oxlint server fn rule fixtures passed');
