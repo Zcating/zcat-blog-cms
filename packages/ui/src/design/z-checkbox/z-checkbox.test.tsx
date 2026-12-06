@@ -4,7 +4,7 @@ import type React from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import zod from 'zod';
 
-import { createZForm } from '../z-form/create-z-form';
+import { describeFormControlContract } from '../z-form/form-control-contract.test-utils';
 import { ZCheckbox } from './z-checkbox';
 
 const forwarded = vi.hoisted(() => ({
@@ -68,67 +68,36 @@ describe('ZCheckbox', () => {
   });
 });
 
-const TermsForm = createZForm({ agreed: zod.boolean() });
-
-function TermsFormHarness({
-  injected,
-}: {
-  injected?: Record<string, unknown>;
-}) {
-  const form = TermsForm.useForm({
-    onSubmit: () => {},
-    defaultValues: { agreed: false },
-  });
-
-  return (
-    <TermsForm form={form}>
-      <TermsForm.Item label="同意条款" name="agreed">
-        <ZCheckbox
-          data-testid="agreed"
-          {...(injected as unknown as React.ComponentProps<typeof ZCheckbox>)}
-        />
-      </TermsForm.Item>
-      <output data-testid="value">
-        {String(form.instance.watch('agreed'))}
-      </output>
-    </TermsForm>
-  );
+function getCheckbox(container: HTMLElement) {
+  return container.querySelector<HTMLElement>('[data-state]')!;
 }
 
-describe('ZCheckbox 表单字段容器内的值级变更通道', () => {
-  it('勾选后表单值同步跟随', async () => {
-    render(<TermsFormHarness />);
-
-    expect(screen.getByTestId('value')).toHaveTextContent('false');
-
-    await userEvent.click(screen.getByTestId('agreed'));
-
-    expect(screen.getByTestId('value')).toHaveTextContent('true');
-  });
-
-  it('注入的 DOM 事件级 onInput 不会被转发，值级通道仍然收到值', async () => {
-    const domChannel = vi.fn();
-    render(<TermsFormHarness injected={{ onInput: domChannel }} />);
-
-    await userEvent.click(screen.getByTestId('agreed'));
-    expect(screen.getByTestId('value')).toHaveTextContent('true');
-
-    fireEvent.input(screen.getByTestId('agreed'));
-    expect(domChannel).not.toHaveBeenCalled();
-  });
+describeFormControlContract<boolean>('ZCheckbox', {
+  schema: zod.boolean(),
+  seed: false,
+  controlled: (props) => (
+    <ZCheckbox
+      {...(props as unknown as React.ComponentProps<typeof ZCheckbox>)}
+    />
+  ),
+  uncontrolled: (props) => (
+    <ZCheckbox
+      {...(props as unknown as React.ComponentProps<typeof ZCheckbox>)}
+    />
+  ),
+  interact: async (container) => {
+    await userEvent.click(getCheckbox(container));
+    return true;
+  },
+  display: (value) => (value ? 'checked' : 'unchecked'),
+  readValue: (container) =>
+    getCheckbox(container).getAttribute('data-state') ?? '',
+  focusElement: (container) => getCheckbox(container),
+  idElement: (container) => getCheckbox(container),
+  nameElement: (container) => getCheckbox(container),
 });
 
 describe('ZCheckbox 转发的 props', () => {
-  it('表单字段容器注入的 DOM 事件级 onChange 不会进入转发的 props', () => {
-    render(<TermsFormHarness />);
-
-    const props = lastForwardedProps();
-    expect(Object.keys(props)).toContain('onBlur');
-    expect(Object.keys(props)).toContain('name');
-    expect(Object.keys(props)).not.toContain('onChange');
-    expect(Object.keys(props)).not.toContain('onInput');
-  });
-
   it('调用方运行时注入的 onChange 与 onInput 都不会进入转发的 props', () => {
     const domChannel = vi.fn();
     const injected = {

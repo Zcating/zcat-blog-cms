@@ -8,7 +8,9 @@
   ],
   "type": "module",
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./src/utils/polyfill.ts",
+    "./dist/index.js"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

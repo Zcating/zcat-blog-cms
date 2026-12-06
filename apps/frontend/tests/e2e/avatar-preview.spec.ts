@@ -1,39 +1,16 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext, Locator, Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { MOCK_BACKEND_API_URL, mockObjectUrl } from './e2e-ports';
-
-const AVATAR_BYTES = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { login, readBackendState } from './helpers';
+import { waitForHydration } from './hydration';
+import { SEED_PNG_BYTES } from './test-fixtures';
 
 const AVATAR_FILE = {
   name: 'avatar.png',
   mimeType: 'image/png',
-  buffer: AVATAR_BYTES,
+  buffer: SEED_PNG_BYTES,
 };
-
-interface StoredUpload {
-  key: string;
-}
-
-interface MockState {
-  uploads: StoredUpload[];
-}
-
-async function readMockState(request: APIRequestContext): Promise<MockState> {
-  const response = await request.get(`${MOCK_BACKEND_API_URL}/test/state`);
-  return ((await response.json()) as { data: MockState }).data;
-}
-
-async function login(page: Page) {
-  await page.goto('/login');
-  await page.getByLabel('用户名').fill('admin');
-  await page.getByLabel('密码').fill('123456');
-  await page.getByRole('button', { name: '登录' }).click();
-  await expect(page).toHaveURL(/\/dashboard$/);
-}
 
 function content(page: Page): Locator {
   return page.locator('#cms-layout-content');
@@ -107,6 +84,7 @@ test.describe('Avatar preview and persistence', () => {
     await request.post(`${MOCK_BACKEND_API_URL}/test/reset`);
     await login(page);
     await page.goto('/user-info');
+    await waitForHydration(page);
   });
 
   test('picked avatar previews immediately in the upload box', async ({
@@ -143,12 +121,12 @@ test.describe('Avatar preview and persistence', () => {
     await uploadAndSave(page);
 
     await expect
-      .poll(async () => (await readMockState(request)).uploads.length, {
+      .poll(async () => (await readBackendState(request)).uploads.length, {
         timeout: 10000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const expectedSrc = mockObjectUrl(state.uploads[0].key);
 
     await expect(
@@ -162,12 +140,12 @@ test.describe('Avatar preview and persistence', () => {
     await uploadAndSave(page);
 
     await expect
-      .poll(async () => (await readMockState(request)).uploads.length, {
+      .poll(async () => (await readBackendState(request)).uploads.length, {
         timeout: 10000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const expectedSrc = mockObjectUrl(state.uploads[0].key);
 
     await page.reload();
@@ -193,7 +171,7 @@ test.describe('Avatar preview and persistence', () => {
     await uploadAndSave(page);
 
     await expect
-      .poll(async () => (await readMockState(request)).uploads.length, {
+      .poll(async () => (await readBackendState(request)).uploads.length, {
         timeout: 10000,
       })
       .toBe(1);
@@ -254,12 +232,12 @@ test.describe('Avatar preview and persistence', () => {
     await saveAvatar(page);
 
     await expect
-      .poll(async () => (await readMockState(request)).uploads.length, {
+      .poll(async () => (await readBackendState(request)).uploads.length, {
         timeout: 10000,
       })
       .toBe(1);
 
-    const state = await readMockState(request);
+    const state = await readBackendState(request);
     const expectedSrc = mockObjectUrl(state.uploads[0].key);
 
     let observedSrc = 'no-img';

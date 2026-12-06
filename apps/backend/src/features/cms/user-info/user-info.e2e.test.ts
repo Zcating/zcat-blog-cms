@@ -61,7 +61,9 @@ describe('userInfo E2E', () => {
     });
 
     it('returns ERR0006 when service throws', async () => {
-      vi.mocked(userInfoService.get).mockReturnValue(Effect.fail(new Error('DB error')));
+      vi.mocked(userInfoService.get).mockReturnValue(
+        Effect.fail(new Error('DB error')),
+      );
 
       const app = createTestApp();
       const res = await app.request('/user-info');

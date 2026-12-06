@@ -2,7 +2,6 @@ import dayjs from 'dayjs';
 import { ChevronDownIcon } from 'lucide-react';
 import React from 'react';
 
-import { usePropsValue } from '@zcat/ui/hooks';
 import { Button } from '@zcat/ui/shadcn/ui/button';
 import { Calendar } from '@zcat/ui/shadcn/ui/calendar';
 import {
@@ -11,11 +10,18 @@ import {
   PopoverTrigger,
 } from '@zcat/ui/shadcn/ui/popover';
 
+import { useValueChannel } from '../z-form/use-value-channel';
+
 interface ZDatePickerProps {
   defaultValue?: dayjs.Dayjs;
   value?: dayjs.Dayjs;
   onValueChange?: (date: dayjs.Dayjs) => void;
   placeholder?: string;
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>;
+  ref?: React.Ref<HTMLButtonElement>;
+  id?: string;
+  name?: string;
+  [key: `aria-${string}`]: unknown;
 }
 
 export function ZDatePicker({
@@ -23,23 +29,30 @@ export function ZDatePicker({
   value,
   onValueChange,
   placeholder,
+  ...rest
 }: ZDatePickerProps) {
-  const [innerValue, setInnerValue] = usePropsValue({
-    defaultValue,
+  const {
+    value: currentValue,
+    setValue,
+    controlProps,
+  } = useValueChannel<dayjs.Dayjs | undefined, HTMLButtonElement>({
     value,
-    onChange: (v) => {
-      const isValid = !!v && v.isValid();
-      if (!isValid || typeof onValueChange !== 'function') {
-        return;
+    defaultValue,
+    onValueChange: (nextValue) => {
+      if (nextValue && nextValue.isValid()) {
+        onValueChange?.(nextValue);
       }
-      onValueChange?.(v);
     },
+    ...rest,
   });
 
-  const selectedDate = React.useMemo(() => innerValue?.toDate(), [innerValue]);
+  const selectedDate = React.useMemo(
+    () => currentValue?.toDate(),
+    [currentValue],
+  );
   const onSelect = (date: Date) => {
     setOpen(false);
-    setInnerValue(dayjs(date));
+    setValue(dayjs(date));
   };
 
   const [open, setOpen] = React.useState(false);
@@ -49,10 +62,10 @@ export function ZDatePicker({
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          id="date"
           className="w-48 justify-between font-normal"
+          {...controlProps}
         >
-          {value ? value.format('YYYY-MM-DD') : placeholderText}
+          {currentValue ? currentValue.format('YYYY-MM-DD') : placeholderText}
           <ChevronDownIcon className="size-4 opacity-50" />
         </Button>
       </PopoverTrigger>
