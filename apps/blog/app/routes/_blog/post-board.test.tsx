@@ -104,6 +104,12 @@ describe('route search validation: /_blog/post-board', () => {
   });
 });
 
+describe('route pending component: /_blog/post-board', () => {
+  it('wires the pending fallback as pendingComponent', () => {
+    expect(Route.options.pendingComponent).toBe(PostBoardPendingFallback);
+  });
+});
+
 describe('pending fallback: /_blog/post-board', () => {
   it('renders six skeleton placeholders', () => {
     const { container } = render(<PostBoardPendingFallback />);
