@@ -1,13 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { loadWasm, md5 } = vi.hoisted(() => ({
+const { loadWasm, md5, loadFingerprint } = vi.hoisted(() => ({
   loadWasm: vi.fn(async () => undefined),
   md5: vi.fn((_value: string) => 'signed-digest'),
+  loadFingerprint: vi.fn(async () => ({
+    get: async () => ({ visitorId: 'device-abc' }),
+  })),
 }));
 
 vi.mock('@fingerprintjs/fingerprintjs', () => ({
   default: {
-    load: async () => ({ get: async () => ({ visitorId: 'device-abc' }) }),
+    load: loadFingerprint,
   },
 }));
 
@@ -109,5 +112,35 @@ describe('uploadVisitRecord', () => {
       StatisticsApi.uploadVisitRecord('/post-board', '文章列表'),
     ).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
+  });
+});
+
+describe('generateDeviceId', () => {
+  beforeEach(() => {
+    loadFingerprint.mockClear();
+  });
+
+  it('loads the fingerprint agent only once across calls', async () => {
+    vi.resetModules();
+    const { StatisticsApi } = await import('./statistics-api');
+
+    await StatisticsApi.generateDeviceId();
+    await StatisticsApi.generateDeviceId();
+
+    expect(loadFingerprint).toHaveBeenCalledTimes(1);
+    expect(loadFingerprint).toHaveBeenCalledWith({ monitoring: false });
+  });
+
+  it('retries the load after a failure, so the device id is not lost forever', async () => {
+    vi.resetModules();
+    loadFingerprint.mockRejectedValueOnce(new Error('fingerprint load failed'));
+    const { StatisticsApi } = await import('./statistics-api');
+
+    await expect(StatisticsApi.generateDeviceId()).rejects.toThrow(
+      'fingerprint load failed',
+    );
+
+    await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
+    expect(loadFingerprint).toHaveBeenCalledTimes(2);
   });
 });
