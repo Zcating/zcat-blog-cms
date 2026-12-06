@@ -95,6 +95,20 @@ describe('defineBackendResource', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it('rejects null input instead of treating it as an empty object', async () => {
+    const fetchImpl = makeFetch(() => jsonResponse({}));
+    const resource = defineBackendResource({
+      input: z.object({ id: z.string() }),
+      path: (params) => `/items/${params.id}`,
+      output: z.unknown(),
+    });
+
+    await expect(
+      resource.fetch(null, { env, fetch: fetchImpl }),
+    ).rejects.toThrow(/received null/);
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
   it('injects a custom env and fetch implementation', async () => {
     let capturedUrl = '';
     const fetchImpl = makeFetch((input) => {

@@ -4,7 +4,7 @@ status: accepted
 
 # blog 服务端信封与后端资源收成两个深模块
 
-blog 的服务端边界把「后端响应信封」与「资源请求」拆成了多份互不拥有的实现。同一个 `{ code, message, data }` 信封被三处各解析一次：`transport` 先做结构检查，成功分支再用 `successEnvelopeSchema`，错误分支再用 `envelopeSchema`。成功码 `'0000'` 在生产代码里硬编码四处（`result`、`transport`、`errors`，以及客户端的 `statistics-api`）。四个 JSON 资源（article、gallery、photo、user）各自复制一份 `FetchOptions` 与 `defaultEnv`；article、gallery、photo 的 input 在 server function 的 validator 与 helper 里各 parse 一次，photo 与 user 的 helper 几乎只剩配置。visitor 不是普通资源：它要任意 method 与 body、原样返回 `Response`、只转发三个头，而 `getJson` 只支持 GET，因此它本就不能被折进同一个工厂。transport 里「非成功码无映射」的分支实际不可达，因为没有映射的码已被上游吞成 `UnknownError`。同时没有任何测试覆盖非法 JSON、未知错误码与 `code` 类型错误，现有测试只对 helper 逐个注入 `fetch`。
+blog 的服务端边界把「后端响应信封」与「资源请求」拆成了多份互不拥有的实现。同一个 `{ code, message, data }` 信封被三处各解析一次：`transport` 先做结构检查，成功分支再用 `successEnvelopeSchema`，错误分支再用 `envelopeSchema`。成功码 `'0000'` 在生产代码里硬编码多处：blog 内是 `result`、`transport`、`errors` 三处，加上客户端的 `statistics-api`；blog 之外，`apps/frontend/app/server/` 下的 `result.ts`、`errors.ts`、`transport.ts` 与 `article-tags/article-tags-helpers.ts` 也各自硬编码了它。四个 JSON 资源（article、gallery、photo、user）各自复制一份 `FetchOptions` 与 `defaultEnv`；article、gallery、photo 的 input 在 server function 的 validator 与 helper 里各 parse 一次，photo 与 user 的 helper 几乎只剩配置。visitor 不是普通资源：它要任意 method 与 body、原样返回 `Response`、只转发三个头，而 `getJson` 只支持 GET，因此它本就不能被折进同一个工厂。transport 里「非成功码无映射」的分支实际不可达，因为没有映射的码已被上游吞成 `UnknownError`。同时没有任何测试覆盖非法 JSON、未知错误码与 `code` 类型错误，现有测试只对 helper 逐个注入 `fetch`。
 
 ## 决策
 

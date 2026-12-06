@@ -32,7 +32,7 @@
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
     "test:lint-rules": "node scripts/test-oxlint-server-fn-rule.mjs",
-    "test": "pnpm -r run test",
+    "test": "pnpm -r run test && pnpm run test:lint-rules",
     "test:e2e": "node scripts/kill-port.mjs 1024 19080 --from-file apps/frontend/tests/e2e/.ports.json && pnpm -r --workspace-concurrency=1 --filter=ui --filter=frontend --filter=blog run test:e2e"
   },
   "dependencies": {
@@ -61,7 +61,7 @@
     "*.{js,jsx,ts,tsx,mjs,cjs,mts,cts,json,md,css}": [
       "pnpm exec oxfmt"
     ],
-    "{apps,packages,scripts}/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
+    "{apps,packages,scripts,tools}/**/*.{js,jsx,ts,tsx,mjs,cjs,mts,cts}": [
       "pnpm exec oxlint --fix"
     ]
   },

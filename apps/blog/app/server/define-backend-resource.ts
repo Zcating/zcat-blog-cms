@@ -33,7 +33,7 @@ export function defineBackendResource<TInput, TOutput>(
 
   return {
     async fetch(rawInput, fetchOptions = {}) {
-      const input = options.input.parse(rawInput ?? {});
+      const input = options.input.parse(rawInput === undefined ? {} : rawInput);
       return getJson<TOutput>({
         path: options.path(input),
         query: options.query?.(input),

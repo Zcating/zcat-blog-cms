@@ -15,19 +15,35 @@
 
 ## API 响应码 (API Response Codes)
 
-| 术语       | 定义                                                                                                                                            |
-| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| ResultCode | Backend `apps/backend/src/model/result-data.ts` 中定义的 API 响应码枚举。`code: "0000"` 表示成功，其余为错误。                                  |
-| 成功码     | `code: "0000"`。所有 API 响应成功时使用此码。                                                                                                   |
-| ERR0001    | 注册验证错误。用户已存在或触发注册限制。                                                                                                        |
-| ERR0002    | 登录验证错误。用户名或密码错误。                                                                                                                |
-| ERR0003    | 数据库操作错误。**不**表示资源不存在——那由 ERR0007 表达。                                                                                       |
-| ERR0004    | 上传文件错误。                                                                                                                                  |
-| ERR0005    | 数据验证错误。                                                                                                                                  |
-| ERR0006    | 未知错误。兜底错误码，用于未预期的异常情况。                                                                                                    |
-| ERR0007    | 资源不存在。所请求的资源不存在。它**不是**故障。后端在 HTTP 200 的信封里以它报告；**应用层**据此分类、路由 `throw notFound()`，由根边界产出 404 |
+| 术语            | 定义                                                                                                                                                                        |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ResultCode      | Backend `apps/backend/src/model/result-data.ts` 中定义的 API 响应码枚举。`code: "0000"` 表示成功，其余为错误。                                                              |
+| 成功码          | `code: "0000"`。所有 API 响应成功时使用此码。                                                                                                                               |
+| ERR0001         | 注册验证错误。用户已存在或触发注册限制。                                                                                                                                    |
+| ERR0002         | 登录验证错误。用户名或密码错误。                                                                                                                                            |
+| ERR0003         | 数据库操作错误。**不**表示资源不存在——那由 ERR0007 表达。                                                                                                                   |
+| ERR0004         | 上传文件错误。                                                                                                                                                              |
+| ERR0005         | 数据验证错误。                                                                                                                                                              |
+| ERR0006         | 未知错误。兜底错误码，用于未预期的异常情况。                                                                                                                                |
+| ERR0007         | 资源不存在。所请求的资源不存在。它**不是**故障。后端在 HTTP 200 的信封里以它报告；**应用层**据此分类、路由 `throw notFound()`，由根边界产出 404                             |
+| ApiErrorTag     | 应用层对失败响应码的**分类标签**。它是应用层真正分支的领域概念：`NotFound` 决定 404，`LoginError` 决定重新登录，其余标签走通用错误路径。下面 7 条是它的全部取值与来源响应码 |
+| RegisterError   | 应用层错误标签。响应码 `ERR0001`（注册验证错误）的标签                                                                                                                      |
+| LoginError      | 应用层错误标签。响应码 `ERR0002`（登录验证错误）的标签                                                                                                                      |
+| DatabaseError   | 应用层错误标签。响应码 `ERR0003`（数据库操作错误）的标签                                                                                                                    |
+| UploadError     | 应用层错误标签。响应码 `ERR0004`（上传文件错误）的标签                                                                                                                      |
+| ValidationError | 应用层错误标签。响应码 `ERR0005`（数据验证错误）的标签                                                                                                                      |
+| UnknownError    | 应用层错误标签。响应码 `ERR0006`（未知错误）的标签；**未映射**的响应码也降级到它                                                                                            |
+| NotFound        | 应用层错误标签。响应码 `ERR0007`（资源不存在）的标签；应用层据此产出 404                                                                                                    |
 
-**响应信封与成功码的单一 owner。** 形如 `{ code, message, data }` 的响应信封由 blog 服务端的 envelope 模块唯一解码；blog **不** import 后端 `ResultCode` 源码，blog 的成功码 `'0000'` 只在 blog 的 envelope 模块定义一次（`statistics-api` 暂时保留自己的本地字面量）。非成功且未知的码降级为 `UnknownError`，页面仍能展示 `message`；信封结构畸形或成功信封的 `data` 不合法则抛 `ResponseValidationError`，不再降级为 `UnknownError`。
+**响应信封与成功码的单一 owner。** 形如 `{ code, message, data }` 的响应信封由 blog 服务端的 envelope 模块唯一解码；blog **不** import 后端 `ResultCode` 源码，blog 的成功码 `'0000'` 只在 blog 的 envelope 模块定义一次。
+
+**错误码 → ApiErrorTag 映射的唯一 owner 同样是 blog 的 envelope 模块**（`mapResultCodeToTag`）。上表里那 7 条 tag 映射就是它的内容：blog 内新增一个错误码时，只改 envelope 的 `ApiErrorTag` union 与 `mapResultCodeToTag` 的 switch，再同步本表，不再改三个解析器。
+
+**豁免点。** 除 owner 之外，生产代码中直接写出成功码 `'0000'` 的位置都在这里，它们是明确的例外而不是遗漏：`apps/blog/app/features/layouts/statistics-api.ts`（客户端上报路径，不经服务端 envelope）、`apps/frontend/app/server/result.ts`（frontend 自己的信封 schema）、`apps/frontend/app/server/errors.ts`（frontend 自己的错误转换层）、`apps/frontend/app/server/transport.ts`（frontend 自己的传输层）、`apps/frontend/app/server/article-tags/article-tags-helpers.ts`（尚未迁移的旧路径）、`apps/frontend/app/server/auth/index.ts`（登录与登出自己构造成功信封）。frontend 迁到 blog 的 envelope 之前，这些豁免必须留在本表里。
+
+**错误码映射有两份副本，靠测试同步。** frontend 的 `apps/frontend/app/server/errors.ts` 保留了一份与 blog 的 envelope 逐条相同的 `mapResultCodeToTag` 与 `ApiErrorTag` union（frontend 的迁移不在本次范围内），因此同一张映射表在仓库里有两份副本。唯一的同步手段是 `apps/frontend/app/server/errors.test.ts`：它用跨应用的相对路径 `../../../blog/app/server/envelope` 直接 import blog 的 `mapResultCodeToTag` 并逐码比对，两份副本一旦漂移该测试就失败。这份**跨应用源码耦合是有意的**，不是遗留的坏味道——它就是这张映射表唯一的同步机制。
+
+非成功且未知的码降级为 `UnknownError`，页面仍能展示 `message`；信封结构畸形或成功信封的 `data` 不合法则抛 `ResponseValidationError`，不再降级为 `UnknownError`。
 
 ## 后端集成 (Backend Integration)
 
