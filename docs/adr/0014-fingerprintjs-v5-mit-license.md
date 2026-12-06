@@ -38,7 +38,7 @@ status: superseded
 
 ## 后果
 
-下面第 1 至第 5 条属于 A 路径（升到 v5），随本 ADR 被取代而作废；第 7 条（不得用 v5 的组件自行重算 v4 的摘要）与第 8 条（与 #12、#14 的顺序）仍然有效。
+下面第 1 至第 5 条与第 9 条属于 A 路径（升到 v5），随本 ADR 被取代而作废；第 6 条（B 分支）即本 ADR 最终走的那一条，已由 ADR-0017 承接；第 7 条（不得用 v5 的组件自行重算 v4 的摘要）与第 8 条（与 #12、#14 的顺序）仍然有效。
 
 - `apps/blog/package.json` 的 `@fingerprintjs/fingerprintjs` 由 `^4.6.2` 升到 `^5.3.0`，锁文件必须解析到 5.x；`pnpm-lock.yaml` 里残留的 `4.6.2` 条目消失是验收的一部分。
 - `statistics-api.ts` 的 import 路径不变，`generateDeviceId()` 的签名与返回值不变；唯一必要的源码改动是在 `load()` 处显式传 `{ monitoring: false }`。
@@ -48,7 +48,7 @@ status: superseded
 - **连续性不成立时的替代分支（B）：** 放弃 v5，改用 MIT 供应商方案，首选 `@thumbmarkjs/thumbmarkjs`（MIT，1.13.0，2026-11-21 仍在发布；备选 `clientjs`，Apache-2.0，但最后一个版本发布于 2021-10，已停滞）。该分支必须同时承认并记录：`deviceId` 在此切换点断代，唯一访客统计出现一次性虚增，旧 `deviceId` 不迁移，也不做数据库回填。走这条分支要另开规格，不在 v5 的规格里静默混入。
 - **不得用 v5 的组件自行重算 v4 的摘要。** v5 暴露了 `hashComponents`、`sources` 与 `loadSources`，拼出 v4 的 canonical string 在技术上可行；但那是把一份指纹算法复制进本仓库并让它与两个上游版本同时耦合，不是“升级到 v5”。连续性只接受“同一浏览器上 v4 与 v5 原生 `visitorId` 相等”这一种证据。
 - **与 #12、#14 的顺序。** #12 改同文件的 UA 解析，与本决策正交；#14 改的是 `statistics-api` 的加载边界，把 fingerprint 移出首屏。三者不应并行开 PR。#12 → #14 → 本规格是推荐顺序；#14 先合，或与本规格在同一次改动里处理。若两者分开，本规格只改版本与 `load` 选项，不重排 import 边界；也不把 fingerprint 留在入口当作可接受状态。
-- 实现规格见 #19。许可证、锁文件与 spike 证据是合并闸门：`npm view @fingerprintjs/fingerprintjs@5.3.0 license` 必须为 MIT，锁文件不得再有 4.6.2，spike 表格必须覆盖规格列出的浏览器且全部相等。
+- 实现规格见 #19（A 路径，已关闭且判负）；实际落地的实现规格见 #26。许可证、锁文件与 spike 证据是合并闸门：`npm view @fingerprintjs/fingerprintjs@5.3.0 license` 必须为 MIT，锁文件不得再有 4.6.2，spike 表格必须覆盖规格列出的浏览器且全部相等。
 
 ## 变更记录
 
