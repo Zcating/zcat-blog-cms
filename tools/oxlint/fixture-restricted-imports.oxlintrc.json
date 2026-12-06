@@ -1,0 +1,42 @@
+{
+  "$schema": "../../node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint"],
+  "overrides": [
+    {
+      "files": ["fixtures/restricted-imports/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@blog/features",
+                "message": "Import the owning feature subpath (e.g. @blog/features/posts) instead of the @blog/features barrel."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["fixtures/restricted-imports/__root.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@blog/features",
+                "message": "Import the owning feature subpath (e.g. @blog/features/posts) instead of the @blog/features barrel."
+              },
+              {
+                "name": "@blog/features/layouts/statistics-api",
+                "message": "Import reportVisit from @blog/features/layouts/report-visit so visitor reporting stays out of the first-load bundle."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
