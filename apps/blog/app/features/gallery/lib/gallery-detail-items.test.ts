@@ -98,6 +98,12 @@ describe('buildGalleryDetailItems', () => {
       expect(item.description).toBe('');
       expect(item.original).toBe(photos[index]);
     });
+    expect(photoItems.map((item) => item.url)).toEqual(
+      photos.map((photo) => photo.signedUrl),
+    );
+    expect(photoItems.map((item) => item.thumbnailUrl)).toEqual(
+      photos.map((photo) => photo.signedThumbnailUrl),
+    );
   });
 
   it('gives every item a string id', () => {
