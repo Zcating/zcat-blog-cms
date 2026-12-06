@@ -23,11 +23,7 @@ statisticsRoutes.get(
       logger.info('开始获取统计数据');
 
       const result = await appRuntime.runPromise(
-        getStatistics(
-          { pagePath, ip, browser, os, device },
-          page,
-          limit,
-        ),
+        getStatistics({ pagePath, ip, browser, os, device }, page, limit),
       );
 
       logger.info('成功获取统计数据');
