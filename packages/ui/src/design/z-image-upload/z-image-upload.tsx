@@ -1,12 +1,14 @@
 import React from 'react';
 
-import { usePropsValue } from '@zcat/ui/hooks';
 import { IconClose, IconPhoto } from '@zcat/ui/icons';
 import { cn } from '@zcat/ui/shadcn';
 
+import { useValueChannel } from '../z-form/use-value-channel';
 import { ZImage } from '../z-image';
 
 const DEFAULT_IMAGE_TYPES = ['image/png', 'image/jpeg'];
+
+const DEFAULT_PREVIEW_LABEL = '上传图片';
 
 const RENDERABLE_SRC_PATTERN = /^(?:https?:|blob:|data:)/i;
 
@@ -18,31 +20,47 @@ function resolveImageSrc(value: string | null | undefined): string | undefined {
 export interface ZImageUploadProps {
   className?: string;
   value?: string;
-  onChange?: (url: string) => void;
-  onBlur?: (e: React.FocusEvent<HTMLInputElement>) => void;
+  defaultValue?: string;
+  onValueChange?: (url: string) => void;
+  onBlur?: React.FocusEventHandler<HTMLButtonElement>;
   accept?: string;
   types?: string[];
   disabled?: boolean;
+  ref?: React.Ref<HTMLButtonElement>;
+  id?: string;
+  name?: string;
+  [key: `aria-${string}`]: unknown;
 }
 
 export function ZImageUpload(props: ZImageUploadProps) {
   const {
     className,
     value,
-    onChange,
-    onBlur,
+    defaultValue = '',
+    onValueChange,
     accept = 'image/*',
     types = DEFAULT_IMAGE_TYPES,
     disabled,
+    ...rest
   } = props;
 
   const fileRef = React.useRef<HTMLInputElement>(null);
 
-  const [imageUrl, setImageUrl] = usePropsValue({
-    defaultValue: '',
+  const {
+    value: imageUrl,
+    setValue,
+    controlProps,
+    rest: forwarded,
+  } = useValueChannel<string, HTMLButtonElement>({
     value,
-    onChange,
+    defaultValue,
+    onValueChange,
+    ...rest,
   });
+
+  const { name, ...previewProps } = controlProps;
+  const ariaLabel =
+    (previewProps['aria-label'] as string | undefined) ?? DEFAULT_PREVIEW_LABEL;
 
   const previewSrc = resolveImageSrc(imageUrl);
 
@@ -59,8 +77,7 @@ export function ZImageUpload(props: ZImageUploadProps) {
     if (!file) return;
     if (!types.includes(file.type)) return;
 
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
+    setValue(URL.createObjectURL(file));
   };
 
   const handleRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -68,49 +85,56 @@ export function ZImageUpload(props: ZImageUploadProps) {
     if (disabled) {
       return;
     }
-    setImageUrl('');
+    setValue('');
   };
 
   return (
-    <div className={className}>
-      <div
+    <div
+      className={cn('relative', className)}
+      {...(forwarded as React.HTMLAttributes<HTMLDivElement>)}
+    >
+      <button
+        type="button"
+        {...previewProps}
+        aria-label={ariaLabel}
+        disabled={disabled}
         className={cn(
           'group relative flex h-32 w-32 cursor-pointer items-center justify-center rounded-sm border border-dashed p-1',
           disabled && 'cursor-not-allowed opacity-60',
         )}
         onClick={handlePick}
       >
-        <input
-          ref={fileRef}
-          type="file"
-          accept={accept}
-          className="hidden cursor-pointer"
-          onChange={handleChange}
-          onBlur={onBlur}
-          disabled={disabled}
-        />
         {previewSrc ? (
           <ZImage
             src={previewSrc}
-            alt="上传图片"
+            alt=""
             contentMode="cover"
             className="aspect-square"
           />
         ) : (
           <IconPhoto className="h-8 w-8" />
         )}
-        {imageUrl ? (
-          <button
-            type="button"
-            aria-label="移除图片"
-            disabled={disabled}
-            onClick={handleRemove}
-            className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full border border-popover-foreground/10 bg-popover/80 text-popover-foreground opacity-70 shadow-sm backdrop-blur-sm transition-[opacity,transform,background-color] duration-200 outline-none hover:opacity-100 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:opacity-100 active:scale-95 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
-          >
-            <IconClose className="size-3.5" />
-          </button>
-        ) : null}
-      </div>
+      </button>
+      <input
+        ref={fileRef}
+        type="file"
+        accept={accept}
+        name={name}
+        className="hidden cursor-pointer"
+        onChange={handleChange}
+        disabled={disabled}
+      />
+      {imageUrl ? (
+        <button
+          type="button"
+          aria-label="移除图片"
+          disabled={disabled}
+          onClick={handleRemove}
+          className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full border border-popover-foreground/10 bg-popover/80 text-popover-foreground opacity-70 shadow-sm backdrop-blur-sm transition-[opacity,transform,background-color] duration-200 outline-none hover:opacity-100 focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] focus-visible:opacity-100 active:scale-95 group-hover:opacity-100 disabled:pointer-events-none disabled:opacity-40"
+        >
+          <IconClose className="size-3.5" />
+        </button>
+      ) : null}
     </div>
   );
 }

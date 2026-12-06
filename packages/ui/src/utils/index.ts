@@ -1,5 +1,3 @@
-import './polyfill';
-
 export * from './compose-ref';
 export * from './clipboard';
 export * from './types';

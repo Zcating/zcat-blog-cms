@@ -28,6 +28,10 @@ body {
   --footer-height: calc(--spacing(10));
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 :root {
   --background: oklch(0.98 0 0);
   --foreground: oklch(0.32 0 0);

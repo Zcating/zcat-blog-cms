@@ -1,10 +1,10 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type React from 'react';
 import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import zod from 'zod';
 
-import { createZForm } from '../z-form/create-z-form';
+import { describeFormControlContract } from '../z-form/form-control-contract.test-utils';
 import { ZTextarea } from './z-textarea';
 
 const forwarded = vi.hoisted(() => ({
@@ -60,87 +60,32 @@ describe('ZTextarea', () => {
   });
 });
 
-const RemarkForm = createZForm({ remark: zod.string() });
-
-function RemarkFormHarness() {
-  const form = RemarkForm.useForm({
-    onSubmit: () => {},
-    defaultValues: { remark: '' },
-  });
-
-  return (
-    <RemarkForm form={form}>
-      <RemarkForm.Item label="备注" name="remark">
-        <ZTextarea data-testid="remark" />
-      </RemarkForm.Item>
-      <output data-testid="value">{form.instance.watch('remark')}</output>
-    </RemarkForm>
-  );
-}
-
-describe('ZTextarea 表单字段容器内的值级变更通道', () => {
-  it('每次按键都通过值级通道上报，表单值同步跟随', async () => {
-    render(<RemarkFormHarness />);
-
-    const textarea = screen.getByTestId('remark');
-    await userEvent.type(textarea, 'a');
-    expect(screen.getByTestId('value')).toHaveTextContent('a');
-    await userEvent.type(textarea, 'b');
-    expect(screen.getByTestId('value')).toHaveTextContent('ab');
-  });
-
-  it('字段容器注入的 DOM 事件级通道不会接管上报，值级通道仍然收到值', async () => {
-    const onValueChange = vi.fn();
-    const domChannel = vi.fn();
-    const injected = {
-      onChange: domChannel,
-    } as unknown as React.ComponentProps<typeof ZTextarea>;
-    render(
-      <ZTextarea
-        data-testid="textarea"
-        onValueChange={onValueChange}
-        {...injected}
-      />,
-    );
-
-    await userEvent.type(screen.getByTestId('textarea'), 'a');
-
-    expect(onValueChange).toHaveBeenCalledWith('a');
-    expect(domChannel).not.toHaveBeenCalled();
-  });
-
-  it('注入的 DOM 事件级 onInput 不会被转发，值级通道仍然收到值', async () => {
-    const onValueChange = vi.fn();
-    const domChannel = vi.fn();
-    const injected = {
-      onInput: domChannel,
-    } as unknown as React.ComponentProps<typeof ZTextarea>;
-    render(
-      <ZTextarea
-        data-testid="textarea"
-        onValueChange={onValueChange}
-        {...injected}
-      />,
-    );
-
-    await userEvent.type(screen.getByTestId('textarea'), 'a');
-
-    expect(onValueChange).toHaveBeenCalledWith('a');
-    expect(domChannel).not.toHaveBeenCalled();
-  });
+describeFormControlContract<string>('ZTextarea', {
+  schema: zod.string(),
+  seed: 'seed',
+  controlled: (props) => (
+    <ZTextarea
+      {...(props as unknown as React.ComponentProps<typeof ZTextarea>)}
+    />
+  ),
+  uncontrolled: (props) => (
+    <ZTextarea
+      {...(props as unknown as React.ComponentProps<typeof ZTextarea>)}
+    />
+  ),
+  interact: async (container) => {
+    await userEvent.type(within(container).getByRole('textbox'), 'a');
+    return 'seeda';
+  },
+  display: (value) => value,
+  readValue: (container) =>
+    (within(container).getByRole('textbox') as HTMLTextAreaElement).value,
+  focusElement: (container) => within(container).getByRole('textbox'),
+  idElement: (container) => within(container).getByRole('textbox'),
+  nameElement: (container) => within(container).getByRole('textbox'),
 });
 
 describe('ZTextarea 转发的 props', () => {
-  it('表单字段容器注入的 props 到达元素，但 DOM 事件级通道被剔除', () => {
-    render(<RemarkFormHarness />);
-
-    const props = lastForwardedProps();
-    expect(Object.keys(props)).toContain('onBlur');
-    expect(Object.keys(props)).toContain('name');
-    expect(Object.keys(props)).not.toContain('onInput');
-    expect(typeof props.onChange).toBe('function');
-  });
-
   it('调用方运行时注入的 onChange 不是元素上的 change 通道', () => {
     const onValueChange = vi.fn();
     const domChannel = vi.fn();

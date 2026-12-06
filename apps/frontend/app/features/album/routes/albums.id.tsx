@@ -187,7 +187,10 @@ export default function AlbumsId({ albumId, search }: AlbumsIdProps) {
       operation={
         <div className="flex flex-wrap gap-2">
           <ZButton onClick={() => editAlbum(album)}>编辑相册</ZButton>
-          <ZButton variant="outline" onClick={() => addPhoto()}>
+          <ZButton
+            variant="outline"
+            onClick={() => addPhoto({ albumId: album.id })}
+          >
             添加照片
           </ZButton>
           <ZButton variant="outline" onClick={selectPhoto}>
