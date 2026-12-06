@@ -14,7 +14,7 @@ blog 的服务端边界把「后端响应信封」与「资源请求」拆成了
 - **`defineBackendResource` 拥有资源形状。** 它接收由已解析 input 生成的 path、可选 query、input schema、output schema 与默认 env，只返回一个 typed fetcher；input 在 fetcher 内只 parse 一次，随后调用 transport 并按 output schema 校验。article、gallery、photo、user 四个资源迁移到它，新增端点不再复制 `FetchOptions` 与 `defaultEnv`。
 - **`createServerFn` 保持每个端点一个顶层变量。** validator 只做类型透传，handler 调用资源 fetcher。工厂**不得**返回 serverFn：TanStack Start 1.168.x 的编译器只扫描模块顶层的变量声明，嵌套调用会被静默漏转换，客户端可能直接执行 handler，造成服务端代码泄漏。这是安全边界，不是风格问题（见 TanStack issue #5892）。
 - **visitor 保持 raw adapter。** 它需要任意 method 与 body、原样返回 `Response`，与 JSON 信封解码是两条不同的 seam；它不解析信封，也不需要 envelope 的 schema 或成功码常量，不强行塞进 JSON 工厂。
-- **新增 oxlint 本地 JS 插件规则。** 规则要求 `createServerFn` 必须是顶层变量初始化，出现在工厂、条件、循环或 return 内即报错；通过 `.oxlintrc.json` 的 `jsPlugins` 加载，作用域覆盖 `apps/*/app/server/**`。oxlint 1.67 的 `jsPlugins` 仍是 alpha、不受 semver 保护，因此规则保持极简，升级 oxlint 时先跑 fixture。规则按标识符 `createServerFn` 匹配，改名导入或命名空间导入不在检测范围；当前仓库均使用字面量形式。
+- **新增 oxlint 本地 JS 插件规则。** 规则要求 `createServerFn` 必须是顶层变量初始化，出现在工厂、条件、循环或 return 内即报错；通过 `.oxlintrc.json` 的 `jsPlugins` 加载，作用域覆盖 `apps/*/app/server/**`。oxlint 1.67 的 `jsPlugins` 仍是 alpha、不受 semver 保护，因此规则保持极简，升级 oxlint 时先跑 fixture。规则按绑定识别 `createServerFn`：字面标识符、从 `@tanstack/react-start` 具名导入的别名、命名空间导入均视为命中，绑定来源限定在 `@tanstack/react-start`。
 
 ## 理由
 
