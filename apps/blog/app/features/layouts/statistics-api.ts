@@ -11,6 +11,8 @@ const thumbmark = new Thumbmark({
   exclude: ['speech', 'system.useragent', 'system.browser'],
 });
 
+let deviceIdPromise: Promise<string> | null = null;
+
 let md5Loaded = false;
 
 export namespace StatisticsApi {
@@ -74,15 +76,27 @@ export namespace StatisticsApi {
   }
 
   export async function generateDeviceId(): Promise<string> {
-    const result = await thumbmark.get();
-    if (!result.thumbmark) {
-      const reason =
-        result.error
-          ?.map((error) => `${error.type}: ${error.message}`)
-          .join('; ') || 'no error reported';
-      throw new Error(`Thumbmark returned an empty device id (${reason})`);
+    if (!deviceIdPromise) {
+      deviceIdPromise = thumbmark
+        .get()
+        .then((result) => {
+          if (!result.thumbmark) {
+            const reason =
+              result.error
+                ?.map((error) => `${error.type}: ${error.message}`)
+                .join('; ') || 'no error reported';
+            throw new Error(
+              `Thumbmark returned an empty device id (${reason})`,
+            );
+          }
+          return result.thumbmark;
+        })
+        .catch((error: unknown) => {
+          deviceIdPromise = null;
+          throw error;
+        });
     }
-    return result.thumbmark;
+    return deviceIdPromise;
   }
 
   export function getBrowserInfo(): BrowserInfo {

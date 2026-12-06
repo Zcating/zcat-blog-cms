@@ -158,6 +158,8 @@ describe('uploadVisitRecord', () => {
   it('skips the upload when the fingerprint library returns an empty device id', async () => {
     thumbmarkGet.mockResolvedValueOnce({ thumbmark: '' });
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    vi.resetModules();
+    const { StatisticsApi } = await import('./statistics-api');
 
     await StatisticsApi.uploadVisitRecord('/post-board', '文章列表');
 
@@ -180,7 +182,14 @@ describe('uploadVisitRecord', () => {
 });
 
 describe('generateDeviceId', () => {
-  it('disables outbound logging and the collect beacon, and excludes UA-dependent components', () => {
+  beforeEach(() => {
+    thumbmarkOptions.length = 0;
+    vi.resetModules();
+  });
+
+  it('disables outbound logging and the collect beacon, and excludes UA-dependent components', async () => {
+    await import('./statistics-api');
+
     expect(thumbmarkOptions).toEqual([
       {
         logging: false,
@@ -191,6 +200,43 @@ describe('generateDeviceId', () => {
   });
 
   it('returns the thumbmark hash as the device id', async () => {
+    const { StatisticsApi } = await import('./statistics-api');
+
     await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
+  });
+
+  it('computes the device id only once across repeated calls', async () => {
+    const { StatisticsApi } = await import('./statistics-api');
+
+    const first = await StatisticsApi.generateDeviceId();
+    const second = await StatisticsApi.generateDeviceId();
+
+    expect(thumbmarkGet).toHaveBeenCalledTimes(1);
+    expect(first).toBe('device-abc');
+    expect(second).toBe('device-abc');
+  });
+
+  it('retries after a failure, so a rejected get is not cached forever', async () => {
+    thumbmarkGet.mockRejectedValueOnce(new Error('thumbmark get failed'));
+    const { StatisticsApi } = await import('./statistics-api');
+
+    await expect(StatisticsApi.generateDeviceId()).rejects.toThrow(
+      'thumbmark get failed',
+    );
+
+    await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
+    expect(thumbmarkGet).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries after an empty thumbmark, so the guard is not bypassed by the memo', async () => {
+    thumbmarkGet.mockResolvedValueOnce({ thumbmark: '' });
+    const { StatisticsApi } = await import('./statistics-api');
+
+    await expect(StatisticsApi.generateDeviceId()).rejects.toThrow(
+      'empty device id',
+    );
+
+    await expect(StatisticsApi.generateDeviceId()).resolves.toBe('device-abc');
+    expect(thumbmarkGet).toHaveBeenCalledTimes(2);
   });
 });
