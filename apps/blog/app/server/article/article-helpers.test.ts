@@ -3,11 +3,15 @@ import { z } from 'zod';
 
 import { BackendUrlMissingError } from '@blog/server/env';
 import { ApiErrorException } from '@blog/server/errors';
-import { ResponseValidationError } from '@blog/server/result';
+import { ResponseValidationError } from '@blog/server/envelope';
 
-import { fetchArticleDetail, fetchArticleList } from './article-helpers';
-import { getArticleDetail, getArticleList } from './index';
-import { GetArticleListInputSchema } from './schemas';
+import { articleDetailResource, articleListResource } from './article-helpers';
+import {
+  getArticleDetail,
+  getArticleList,
+  passArticleDetailInput,
+  passArticleListInput,
+} from './index';
 
 const ORIGINAL_BACKEND_URL = process.env.BACKEND_API_URL;
 
@@ -86,7 +90,7 @@ describe('fetchArticleList', () => {
       });
     });
 
-    const result = await fetchArticleList(
+    const result = await articleListResource.fetch(
       { page: 1, pageSize: 10, order: 'latest' },
       { fetch: fetchImpl },
     );
@@ -112,7 +116,7 @@ describe('fetchArticleList', () => {
       jsonResponse({ code: '0000', message: 'success', data: payload }),
     );
 
-    const result = await fetchArticleList(
+    const result = await articleListResource.fetch(
       { page: 2, pageSize: 10, order: 'latest' },
       { fetch: fetchImpl },
     );
@@ -133,7 +137,7 @@ describe('fetchArticleList', () => {
       });
     });
 
-    await fetchArticleList(undefined, { fetch: fetchImpl });
+    await articleListResource.fetch(undefined, { fetch: fetchImpl });
 
     expect(capturedUrl).toBe(
       'http://backend.local/api/blog/article/list?page=1&pageSize=10&order=latest',
@@ -151,7 +155,7 @@ describe('fetchArticleList', () => {
       });
     });
 
-    await fetchArticleList(
+    await articleListResource.fetch(
       { page: 2, pageSize: 5, order: 'oldest' },
       { fetch: fetchImpl },
     );
@@ -166,7 +170,7 @@ describe('fetchArticleList', () => {
     );
 
     await expect(
-      fetchArticleList(undefined, { fetch: fetchImpl }),
+      articleListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ApiErrorException);
   });
 
@@ -186,7 +190,7 @@ describe('fetchArticleList', () => {
     );
 
     await expect(
-      fetchArticleList(undefined, { fetch: fetchImpl }),
+      articleListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(ResponseValidationError);
   });
 
@@ -195,7 +199,7 @@ describe('fetchArticleList', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchArticleList(undefined, { fetch: fetchImpl }),
+      articleListResource.fetch(undefined, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(BackendUrlMissingError);
   });
 
@@ -203,7 +207,7 @@ describe('fetchArticleList', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchArticleList(
+      articleListResource.fetch(
         { page: 1, pageSize: 10, order: 'sideways' as never },
         { fetch: fetchImpl },
       ),
@@ -220,7 +224,7 @@ describe('fetchArticleList', () => {
       }),
     );
 
-    await fetchArticleList(undefined, { fetch: fetchImpl });
+    await articleListResource.fetch(undefined, { fetch: fetchImpl });
 
     expect(
       (fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls,
@@ -240,7 +244,10 @@ describe('fetchArticleDetail', () => {
       });
     });
 
-    const result = await fetchArticleDetail({ id: '1' }, { fetch: fetchImpl });
+    const result = await articleDetailResource.fetch(
+      { id: '1' },
+      { fetch: fetchImpl },
+    );
 
     expect(result.title).toBe('Hello');
     expect(result.content).toBe('# Hello');
@@ -253,7 +260,7 @@ describe('fetchArticleDetail', () => {
     );
 
     await expect(
-      fetchArticleDetail({ id: '999' }, { fetch: fetchImpl }),
+      articleDetailResource.fetch({ id: '999' }, { fetch: fetchImpl }),
     ).rejects.toMatchObject({
       name: 'ApiErrorException',
       message: '文章不存在',
@@ -265,7 +272,7 @@ describe('fetchArticleDetail', () => {
     const fetchImpl = makeFetch(() => jsonResponse({}));
 
     await expect(
-      fetchArticleDetail({ id: '../../admin' }, { fetch: fetchImpl }),
+      articleDetailResource.fetch({ id: '../../admin' }, { fetch: fetchImpl }),
     ).rejects.toBeInstanceOf(z.ZodError);
     expect(fetchImpl).not.toHaveBeenCalled();
   });
@@ -287,7 +294,10 @@ describe('fetchArticleDetail', () => {
       }),
     );
 
-    const result = await fetchArticleDetail({ id: '1' }, { fetch: fetchImpl });
+    const result = await articleDetailResource.fetch(
+      { id: '1' },
+      { fetch: fetchImpl },
+    );
 
     expect(result.articleAndArticleTags).toEqual([]);
   });
@@ -301,11 +311,14 @@ describe('article server function wiring', () => {
     expect(typeof getArticleDetail.__executeServer).toBe('function');
   });
 
-  it('validates list input with the same defaults the helper uses', () => {
-    expect(GetArticleListInputSchema.parse({})).toEqual({
-      page: 1,
-      pageSize: 10,
-      order: 'latest',
-    });
+  it('passes list input through without parsing', () => {
+    expect(passArticleListInput(undefined)).toBeUndefined();
+    const raw = { page: 'not-a-number' };
+    expect(passArticleListInput(raw)).toBe(raw);
+  });
+
+  it('passes detail input through without parsing', () => {
+    const raw = { id: '../../admin' };
+    expect(passArticleDetailInput(raw)).toBe(raw);
   });
 });

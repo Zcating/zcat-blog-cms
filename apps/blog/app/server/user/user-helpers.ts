@@ -1,26 +1,13 @@
-import { resolveBackendApiUrl } from '@blog/server/env';
-import {
-  getJson,
-  type BackendEnv,
-  type FetchLike,
-} from '@blog/server/transport';
+import { z } from 'zod';
 
-import { UserInfoSchema, type UserInfo } from './schemas';
+import { defineBackendResource } from '@blog/server/define-backend-resource';
 
-export interface FetchOptions {
-  env?: BackendEnv;
-  fetch?: FetchLike;
-}
+import { UserInfoSchema } from './schemas';
 
-const defaultEnv: BackendEnv = { resolveBaseUrl: resolveBackendApiUrl };
+const EmptyInputSchema = z.object({});
 
-export async function fetchUserInfo(
-  options: FetchOptions = {},
-): Promise<UserInfo> {
-  return getJson<UserInfo>({
-    path: '/blog/user-info',
-    dataSchema: UserInfoSchema,
-    env: options.env ?? defaultEnv,
-    fetch: options.fetch,
-  });
-}
+export const userInfoResource = defineBackendResource({
+  input: EmptyInputSchema,
+  path: () => '/blog/user-info',
+  output: UserInfoSchema,
+});

@@ -16,7 +16,8 @@ vi.mock('@blog/server/article', async () => {
 
 // --- import after mocks ---
 
-import { ApiErrorException, envelopeToApiError } from '@blog/server/errors';
+import { ApiErrorException } from '@blog/server/errors';
+import { decodeEnvelope } from '@blog/server/envelope';
 
 import { loader } from './post-board_.$id';
 
@@ -32,9 +33,9 @@ const ARTICLE_DETAIL = {
 };
 
 function apiErrorFromEnvelope(body: unknown): ApiErrorException {
-  const apiError = envelopeToApiError(body);
-  if (!apiError) throw new Error('envelope carried no error');
-  return new ApiErrorException(apiError);
+  const decoded = decodeEnvelope(body);
+  if (decoded.ok) throw new Error('envelope carried no error');
+  return new ApiErrorException(decoded.error);
 }
 
 describe('route loader: /_blog/post-board/$id', () => {
