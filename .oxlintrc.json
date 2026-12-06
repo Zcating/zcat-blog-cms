@@ -128,6 +128,10 @@
           {
             "paths": [
               {
+                "name": "@blog/features",
+                "message": "Import the owning feature subpath (e.g. @blog/features/posts) instead of the @blog/features barrel."
+              },
+              {
                 "name": "@blog/features/layouts/statistics-api",
                 "message": "Import reportVisit from @blog/features/layouts/report-visit so visitor reporting stays out of the first-load bundle."
               }
