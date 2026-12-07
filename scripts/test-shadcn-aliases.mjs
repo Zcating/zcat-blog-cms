@@ -116,7 +116,7 @@ function probe(candidate) {
 
 function importTarget(value) {
   if (typeof value === 'string') {
-    return value.startsWith('./') ? value : null;
+    return value;
   }
   if (value && typeof value === 'object') {
     for (const nested of Object.values(value)) {
@@ -206,6 +206,50 @@ function isInside(directory, target) {
   );
 }
 
+function toPosix(target) {
+  return target.split(path.sep).join('/');
+}
+
+function walkSourceFiles(dir, files = []) {
+  if (!fs.existsSync(dir)) {
+    return files;
+  }
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkSourceFiles(full, files);
+      continue;
+    }
+    if (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx')) {
+      files.push(full);
+    }
+  }
+  return files;
+}
+
+const IMPORT_SPECIFIER =
+  /(?:\bfrom\s*|\bimport\s*|\bimport\s*\(\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
+
+function lineNumberAt(content, index) {
+  let line = 1;
+  for (let position = 0; position < index; position += 1) {
+    if (content[position] === '\n') {
+      line += 1;
+    }
+  }
+  return line;
+}
+
+function forbiddenImportReason(specifier) {
+  if (specifier.startsWith('@/')) {
+    return 'the package has no tsconfig "paths", so it cannot resolve';
+  }
+  if (specifier.includes('@zcat/ui/shadcn/')) {
+    return 'it is a deep import of this package, which the package exports reject';
+  }
+  return null;
+}
+
 const packageJson = readJson(path.join(packageDir, 'package.json'));
 const componentsJson = readJson(path.join(packageDir, 'components.json'));
 const aliases = componentsJson.aliases ?? {};
@@ -221,8 +265,10 @@ for (const [key, value] of Object.entries(packageJson.imports ?? {})) {
     continue;
   }
   const target = importTarget(value);
-  if (!target) {
-    errors.push(`package import "${key}" has no "./" target`);
+  if (!target || !target.startsWith('./')) {
+    errors.push(
+      `package import "${key}" must point at a package-relative "./" target: ${target}`,
+    );
     continue;
   }
   const resolved = path.resolve(packageDir, target);
@@ -279,13 +325,27 @@ for (const [key, alias] of Object.entries(aliases)) {
   }
   if (!isInside(srcDir, resolved)) {
     errors.push(
-      `alias "${key}" resolves outside packages/ui/src: ${alias} -> ${path.relative(rootDir, resolved)}`,
+      `alias "${key}" resolves outside packages/ui/src: ${alias} -> ${toPosix(path.relative(rootDir, resolved))}`,
     );
     continue;
   }
   if (!probe(resolved)) {
     errors.push(
-      `alias "${key}" resolves to a path that does not exist: ${alias} -> ${path.relative(rootDir, resolved)}`,
+      `alias "${key}" resolves to a path that does not exist: ${alias} -> ${toPosix(path.relative(rootDir, resolved))}`,
+    );
+  }
+}
+
+for (const file of walkSourceFiles(path.join(srcDir, 'shadcn'))) {
+  const content = fs.readFileSync(file, 'utf8');
+  for (const match of content.matchAll(IMPORT_SPECIFIER)) {
+    const reason = forbiddenImportReason(match[1]);
+    if (!reason) {
+      continue;
+    }
+    errors.push(
+      `${toPosix(path.relative(rootDir, file))}:${lineNumberAt(content, match.index)} imports ` +
+        `"${match[1]}" but ${reason}`,
     );
   }
 }
