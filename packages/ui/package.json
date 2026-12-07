@@ -12,6 +12,13 @@
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "imports": {
+    "#components": "./src/shadcn",
+    "#ui": "./src/shadcn/ui",
+    "#lib": "./src/shadcn/lib",
+    "#hooks": "./src/shadcn/hooks",
+    "#utils": "./src/shadcn/lib/utils"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

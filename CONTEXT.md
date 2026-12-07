@@ -85,6 +85,7 @@
 | 焦点通道       | 报告焦点而非值变化的通道，如 `onBlur`。组件库**保留**它：`ZFormItem` 注入 `onBlur` 供 react-hook-form 记录 touched 态，删除会改变校验行为                                                                                                                                     |
 | DOM 事件级通道 | 原生 DOM 的 `onChange`/`onInput` 等事件对象通道。它只属于原生元素，以及 `ZFormItem` 为支持原生子元素而必须注入的那些                                                                                                                                                          |
 | 表单字段容器   | `ZFormItem`。它向子元素注入 `value`、`onChange`、`onBlur`、`ref` 与 `onValueChange`，因此**原生**子元素可正常工作；而组件库子元素不接收 `onChange`，注入不会覆盖其值级通道                                                                                                    |
+| shadcn 别名    | packages/ui/components.json 的五条 alias 用包内子路径导入（#ui 等），由 packages/ui/package.json 的 imports 映射落到 src/ 下。shadcn CLI 用它决定新组件写到哪、import 写成什么，并改写成同包相对导入（./button），与既有 34 个文件一致；alias 不以 @zcat/ui/ 开头（ADR-0015） |
 
 **为什么组件不接受 DOM 事件级的变更通道。** `ZInput` 存在的唯一理由就是提供 DOM input 无法直接给出的值级通知；若同时继承 `onChange`，一个组件就有了两条语义重叠的变更通道，且展开顺序会让**错误的那条静默胜出**——调用方传入的 `onChange` 会覆盖组件自己的处理器，`onValueChange` 从此永不触发。`onInput` 每次按键触发、参数是原始 DOM 事件，属于同一类通道，因此一并移除。`ZFormItem` 为支持原生子元素而必须注入 `onChange`，这恰好会击穿值级通道，因此**唯一自洽的解是组件侧不提供该通道**。
 
