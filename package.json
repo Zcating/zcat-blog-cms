@@ -31,7 +31,7 @@
     "docker:prod:blog": "tsx ./scripts/docker-push.ts --service blog -y",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "test:lint-rules": "node scripts/test-oxlint-server-fn-rule.mjs && node scripts/test-oxlint-restricted-imports-rule.mjs",
+    "test:lint-rules": "node scripts/test-oxlint-server-fn-rule.mjs && node scripts/test-oxlint-restricted-imports-rule.mjs && node scripts/test-shadcn-aliases.mjs",
     "test": "pnpm -r run test && pnpm run test:lint-rules",
     "test:e2e": "node scripts/kill-port.mjs 1024 19080 --from-file apps/frontend/tests/e2e/.ports.json && pnpm -r --workspace-concurrency=1 --filter=ui --filter=frontend --filter=blog run test:e2e"
   },

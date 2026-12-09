@@ -12,11 +12,11 @@
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "@zcat/ui/shadcn",
-    "utils": "@zcat/ui/shadcn/lib/utils",
-    "ui": "@zcat/ui/shadcn/ui",
-    "lib": "@zcat/ui/shadcn/lib",
-    "hooks": "@zcat/ui/shadcn/hooks"
+    "components": "#components",
+    "utils": "#utils",
+    "ui": "#ui",
+    "lib": "#lib",
+    "hooks": "#hooks"
   },
   "registries": {}
 }
