@@ -27,6 +27,30 @@
     "./index.css": {
       "style": "./src/index.css",
       "default": "./src/index.css"
+    },
+    "./design/*": {
+      "types": "./dist/design/*/index.d.ts",
+      "import": "./dist/design/*/index.js"
+    },
+    "./shadcn/ui/*": {
+      "types": "./dist/shadcn/ui/*.d.ts",
+      "import": "./dist/shadcn/ui/*.js"
+    },
+    "./shadcn/lib/utils": {
+      "types": "./dist/shadcn/lib/utils.d.ts",
+      "import": "./dist/shadcn/lib/utils.js"
+    },
+    "./shadcn/lib/*": {
+      "types": "./dist/shadcn/lib/*.d.ts",
+      "import": "./dist/shadcn/lib/*.js"
+    },
+    "./shadcn/hooks/*": {
+      "types": "./dist/shadcn/hooks/*.d.ts",
+      "import": "./dist/shadcn/hooks/*.js"
+    },
+    "./utils": {
+      "types": "./dist/utils/index.d.ts",
+      "import": "./dist/utils/index.js"
     }
   },
   "scripts": {

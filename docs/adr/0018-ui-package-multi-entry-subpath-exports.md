@@ -159,3 +159,17 @@ mermaid/katex/react-syntax-highlighter: 全部仍在
 ```
 
 > 数字随依赖小版本漂移（mermaid 11.12.2 → 11.15.0、katex 0.16.23 → 0.16.47 等）。issue #46 原始记录的最小 consumer 为 380 文件 / 9,473,117 B / 入口 3,071,975 B，与本轮实测（9,496,374 B / 3,073,650 B）差约 23 KB；PURE 注解的收益在两种依赖状态下分别在 1,599 B / 1,835 B 量级，结论（< 0.02%、heavy deps 仍在、CSS 不降）不变。chunk 数口径（419 chunks / 9,153,479 B，首屏 4 chunks / 1,991,117 B，懒加载 6.83 MiB / 415 chunks）来自真实应用构建按 chunk 图计数的复核，与文件数口径差约 4%，不可混写。
+
+## 实现落地记录（2026-12-10）
+
+本节只记录 issue #46 的实现结果，不改写上文任何决策与实测数字。
+
+- **产物形态**：`packages/ui/tsup.config.ts` 改为 `bundle: false` + 每个源文件一个 entry（`src/**/*.ts`、`src/**/*.tsx`、`src/**/*.css`，排除 `*.test.*`、`*.test-utils.*`、`*.spec.*`），`splitting` 与 `treeshake` 关闭。`dist` 从 3 个文件变成 461 个：153 个 `.js`（206,663 B）、153 个 `.d.ts`（70,127 B）与对应 153 个 `.d.ts.map`（73,499 B）、1 个 `index.css`（132,201 B），外加 `tsconfig.tsbuildinfo`。源目录 186 个 `.ts/.tsx` 里有 33 个测试文件，不进产物。
+- **类型声明**：`dts: true` 的多入口 OOM 按上文所述存在，构建链改为 `tsc -p tsconfig.build.json --emitDeclarationOnly --declaration --outDir dist`。`tsconfig.build.json` 的 exclude 补上 `**/*.test-utils.ts` 与 `**/*.test-utils.tsx`，那 6 个 `toHaveAttribute` / `toHaveTextContent` 错误随之消失。
+- **子路径 exports**：`.` 与 `./index.css` 原样保留，新增 `./design/*`、`./shadcn/ui/*`、`./shadcn/lib/utils`、`./shadcn/lib/*`、`./shadcn/hooks/*`、`./utils`，`types` 与 `import` 全部指向 `dist` 中真实存在的文件。`package.json#imports` 的 `#` alias 未动。
+- **包边界检查**：`scripts/check-package-boundary.ts` 的允许清单同步扩展；「目标存在」检查改为按 `*` 展开，带通配的 target 至少命中一个真实文件。真实产物上该检查通过（`RC=0`）。
+- **回归断言**：新增 `scripts/check-tree-shaking.ts`，在 `scripts/build.ts` 中于 tsc 之后、与包边界检查同一位置执行，失败语义一致。最小 consumer（只 `import { cn } from '@zcat/ui'`）实测 **1 个 JS 文件 / 88,949 B、CSS 0 文件 / 0 B、7 个 heavy 标识全部缺席**；断言为「不含 mermaid / cytoscape / katex / react-syntax-highlighter / rehype-katex / remark-gfm / remark-math + CSS 0 B + JS ≤ 1 MiB」。`scripts/check-tree-shaking.test.ts` 用合成夹具锁住四条失败路径。
+- **断言会红的实证**：同一套检查对 `import { ZMarkdown } from '@zcat/ui'` 的 consumer 实测 `js 380 file(s) / 7,807,802 B, css 1 file(s) / 1,458,812 B, forbidden 7` → `RC=1`；单入口基线产物下只导入 `cn` 同样是 380 文件 / 9,469,571 B、CSS 1,458,812 B、7 个标识全中。
+- **最小 consumer 前后对比（文件数口径，同一依赖状态自测）**：改前 380 文件 / 9,469,571 B / CSS 1,458,812 B / heavy 全在；改后 1 文件 / 88,949 B / CSS 0 B / heavy 全无。
+- **真实应用（文件数口径，`apps/*/.output/public`）**：blog 493 文件 / 5,813,392 B（改前 459 / 5,837,937 B）、frontend 557 文件 / 7,988,350 B（改前 546 / 8,067,008 B）。mermaid / katex 仍在，因为两者真的用了 `ZMarkdown`，与上文「收益不应被夸大成全站减 9 MB」一致。
+- **消费侧零改动**：`apps/**` 与 `packages/doc` 的 `@zcat/ui` 导入一行未改；`apps/blog`、`apps/frontend` 的 build / typecheck / test / test:e2e 与 `packages/ui` 的 test / typecheck / lint / test:e2e 均已实测（`packages/ui` e2e 仍是既有的 `z-collapsible`、`z-tree` 两个失败，与本次改动无关）。

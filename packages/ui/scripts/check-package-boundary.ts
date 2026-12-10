@@ -9,7 +9,16 @@ type PackageJson = {
   sideEffects?: unknown;
 };
 
-const allowedExportKeys = new Set(['.', './index.css']);
+const allowedExportKeys = new Set([
+  '.',
+  './index.css',
+  './shadcn/ui/*',
+  './shadcn/lib/utils',
+  './shadcn/lib/*',
+  './shadcn/hooks/*',
+  './design/*',
+  './utils',
+]);
 
 function collectExportTargets(value: unknown, targets: string[]) {
   if (typeof value === 'string') {
@@ -44,6 +53,49 @@ function walkFiles(dir: string, extensions: Set<string>, files: string[]) {
   }
 }
 
+function collectRelativeFiles(dir: string, files: string[]) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      collectRelativeFiles(fullPath, files);
+      continue;
+    }
+    files.push(fullPath);
+  }
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function targetExists(packageDir: string, target: string) {
+  const normalized = target.split(path.sep).join('/');
+  if (!normalized.includes('*')) {
+    return fs.existsSync(path.join(packageDir, target));
+  }
+
+  const segments = normalized.split('/');
+  const wildcardIndex = segments.findIndex((segment) => segment.includes('*'));
+  const scanRoot = path.join(packageDir, ...segments.slice(0, wildcardIndex));
+  if (!fs.existsSync(scanRoot)) {
+    return false;
+  }
+
+  const pattern = new RegExp(
+    `^${normalized
+      .replace(/^\.\//, '')
+      .split('*')
+      .map((part) => escapeRegExp(part))
+      .join('[^/]*')}$`,
+  );
+
+  const files: string[] = [];
+  collectRelativeFiles(scanRoot, files);
+  return files.some((file) =>
+    pattern.test(path.relative(packageDir, file).split(path.sep).join('/')),
+  );
+}
+
 export function checkPackageBoundary(packageDir: string): string[] {
   const errors: string[] = [];
   const packageJsonPath = path.join(packageDir, 'package.json');
@@ -62,7 +114,7 @@ export function checkPackageBoundary(packageDir: string): string[] {
   collectExportTargets(packageJson.exports, targets);
 
   for (const target of new Set(targets)) {
-    if (!fs.existsSync(path.join(packageDir, target))) {
+    if (!targetExists(packageDir, target)) {
       errors.push(`missing build target: ${target}`);
     }
   }
