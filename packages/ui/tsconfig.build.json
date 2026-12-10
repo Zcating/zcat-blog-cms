@@ -19,6 +19,8 @@
     "e2e/**/*",
     "**/*.test.ts",
     "**/*.test.tsx",
+    "**/*.test-utils.ts",
+    "**/*.test-utils.tsx",
     "vitest.config.ts",
     "vitest.setup.ts"
   ]

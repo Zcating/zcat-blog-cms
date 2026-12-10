@@ -15,6 +15,7 @@ dist-ssr
 
 /playwright-report/
 /test-results/
+/.tree-shaking-check-*/
 
 # Editor directories and files
 .vscode/*
