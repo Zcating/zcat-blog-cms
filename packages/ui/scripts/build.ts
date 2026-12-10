@@ -20,7 +20,7 @@ function resolveModuleDir(moduleName: string) {
   }
 }
 
-function resolveBin(moduleName: string) {
+function resolveBin(moduleName: string, binName: string) {
   const moduleDir = resolveModuleDir(moduleName);
   const packageJsonPath = path.join(moduleDir, 'package.json');
   const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')) as {
@@ -30,10 +30,10 @@ function resolveBin(moduleName: string) {
   const bin =
     typeof packageJson.bin === 'string'
       ? packageJson.bin
-      : Object.values(packageJson.bin ?? {})[0];
+      : packageJson.bin?.[binName];
 
   if (!bin) {
-    throw new Error(`no bin entry in ${packageJsonPath}`);
+    throw new Error(`no ${binName} bin entry in ${packageJsonPath}`);
   }
 
   return path.join(moduleDir, bin);
@@ -50,9 +50,9 @@ function run(script: string, args: string[]) {
 }
 
 const steps = [
-  [resolveBin('tsup'), ['--config', 'tsup.config.ts']],
+  [resolveBin('tsup', 'tsup'), ['--config', 'tsup.config.ts']],
   [
-    resolveBin('typescript'),
+    resolveBin('typescript', 'tsc'),
     [
       '-p',
       'tsconfig.build.json',
@@ -62,8 +62,8 @@ const steps = [
       'dist',
     ],
   ],
-  [resolveBin('tsx'), ['./scripts/check-package-boundary.ts']],
-  [resolveBin('tsx'), ['./scripts/check-tree-shaking.ts']],
+  [resolveBin('tsx', 'tsx'), ['./scripts/check-package-boundary.ts']],
+  [resolveBin('tsx', 'tsx'), ['./scripts/check-tree-shaking.ts']],
 ] as const;
 
 for (const [script, args] of steps) {
